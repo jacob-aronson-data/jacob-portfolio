@@ -1,42 +1,82 @@
 @import "tailwindcss";
 
 :root {
-  --bg-primary: #FAFAFA;
-  --bg-surface: #F2F4F7;
-  --bg-surface-hover: #E6E9EF;
-  --border-subtle: #0B192C;
-  --border-muted: rgba(11, 25, 44, 0.14);
-  --text-primary: #0B192C;
-  --text-secondary: #475569;
-  --accent-primary: #D97706;
-  --accent-highlight: #881337;
-  --accent-secondary: #1E3A5F;
-}
-
-.dark {
-  --bg-primary: #09111E;
-  --bg-surface: #111D30;
-  --bg-surface-hover: #182942;
-  --border-subtle: #F8FAFC;
-  --border-muted: rgba(248, 250, 252, 0.14);
-  --text-primary: #F8FAFC;
-  --text-secondary: #94A3B8;
-  --accent-primary: #F59E0B;
-  --accent-highlight: #FB7185;
-  --accent-secondary: #38BDF8;
+  --paper: #f2f4fb;
+  --ink: #171a3d;
+  --cobalt: #2b3bd6;
+  --marigold: #ffc53d;
+  --coral: #ff6b4a;
 }
 
 html {
   scroll-behavior: smooth;
+  overflow-x: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 body {
-  background-color: var(--bg-primary);
-  color: var(--text-primary);
-  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
-  transition: background-color 0.2s ease, color 0.2s ease;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: "Atkinson Hyperlegible", system-ui, -apple-system, sans-serif;
+  font-size: 17px;
+  line-height: 1.6;
+  overflow-x: hidden;
 }
 
-.font-editorial {
-  font-family: var(--font-serif), Georgia, serif;
+h1,
+h2,
+h3 {
+  font-family: "Bricolage Grotesque Variable", "Bricolage Grotesque", system-ui, sans-serif;
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+}
+
+a {
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+a:hover {
+  text-decoration-color: var(--coral);
+}
+
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+  outline: 3px solid var(--coral);
+  outline-offset: 3px;
+}
+
+/* Native <details> disclosure triangle styling */
+details > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+details > summary::before {
+  content: "▸";
+  display: inline-block;
+  margin-right: 0.5rem;
+  font-size: 0.85em;
+  transition: transform 0.15s ease;
+}
+
+details[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  details > summary::before {
+    transition: none;
+  }
 }
