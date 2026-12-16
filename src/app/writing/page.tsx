@@ -2,7 +2,7 @@ import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import { Footer } from "@/components/AboutAndFooter";
 import { getAllWritingPosts } from "@/lib/writing";
-import { getLatestBlogPosts } from "@/lib/rss";
+import { getAllBtlPosts } from "@/lib/between-the-lines";
 import { SITE_CONFIG } from "@/data/portfolio";
 
 export const metadata = {
@@ -14,7 +14,7 @@ export const metadata = {
 export default async function WritingIndexPage() {
   const allDataSchoolPosts = getAllWritingPosts();
   const topDataSchool = allDataSchoolPosts.slice(0, 5);
-  const topPersonalPosts = await getLatestBlogPosts(5);
+  const topPersonalPosts = getAllBtlPosts().slice(0, 5);
 
   return (
     <>
@@ -124,31 +124,24 @@ export default async function WritingIndexPage() {
               ) : (
                 <div className="divide-y-2 divide-[#171a3d]/15 border-b-2 border-[#171a3d]/15">
                   {topPersonalPosts.map((post) => (
-                    <article key={post.link} className="py-5 space-y-2">
-                      <div className="flex items-baseline justify-between gap-4">
-                        <h3 className="text-[1.3rem] sm:text-[1.45rem] leading-snug">
-                          <a
-                            href={post.link}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="underline text-[#171a3d] hover:text-[#2b3bd6]"
-                          >
-                            {post.title}
-                          </a>
-                        </h3>
-                        {post.pubDate && (
-                          <time className="text-xs sm:text-sm font-bold text-[#171a3d]/65 shrink-0">
-                            {post.pubDate}
-                          </time>
-                        )}
-                      </div>
-                      {post.summary && (
-                        <p className="text-[0.975rem] text-[#171a3d]/85">
-                          {post.summary}
-                        </p>
-                      )}
-                    </article>
-                  ))}
+  <article key={post.slug} className="py-5 space-...">
+    <div className="flex items-baseline justify-...">
+      <h3 className="text-[1.3rem] sm:text-[1.45r...">
+        <a
+          href={`/between-the-lines/${post.slug}`}
+          className="underline text-[#171a3d] hov..."
+        >
+          {post.title}
+        </a>
+      </h3>
+    </div>
+    {post.date && (
+      <time className="text-xs sm:text-sm font-...">
+        {post.date}
+      </time>
+    )}
+  </article>
+))}
                 </div>
               )}
             </section>
