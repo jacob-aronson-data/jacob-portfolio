@@ -178,7 +178,7 @@ export function Footer() {
         }}
       >
         <span>
-          © {new Date().getFullYear()} {SITE_CONFIG.name}
+          © 2026 {SITE_CONFIG.name}
         </span>
         <span>
           Static site — no cookies or personal tracking stored. External Tableau
