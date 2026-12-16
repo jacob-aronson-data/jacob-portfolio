@@ -1,16 +1,17 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
+  async rewrites() {
+    return [
+      {
+        source: "/between-the-lines",
+        destination: "https://jacob-aronson-data.github.io/between-the-lines/",
       },
-    },
+      {
+        source: "/between-the-lines/:path*",
+        destination: "https://jacob-aronson-data.github.io/between-the-lines/:path*",
+      },
+    ];
   },
 };
 
