@@ -1,17 +1,28 @@
 import Image from "next/image";
+import Link from "next/link";
 import { DASHBOARDS } from "@/data/portfolio";
 
 export default function DashboardGrid() {
+  const previewDashboards = DASHBOARDS.slice(0, 3);
+
   return (
     <section
       id="projects"
-      className="w-full bg-[#f2f4fb] text-[#171a3d] pt-4 pb-20 sm:pb-24"
+      className="w-full bg-[#f2f4fb] text-[#171a3d] pt-12 pb-20 sm:pt-16 sm:pb-24"
     >
       <div className="w-full px-6 md:px-12 space-y-8">
-        <h2 className="text-[2.25rem] sm:text-[3rem]">Data Projects</h2>
+        <div className="flex items-baseline justify-between gap-4">
+          <h2 className="text-[2.25rem] sm:text-[3rem]">Data Projects</h2>
+          <Link
+            href="/projects"
+            className="text-base font-bold underline text-[#2b3bd6] shrink-0"
+          >
+            View all Visualizations ({DASHBOARDS.length})
+          </Link>
+        </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-10 items-start">
-          {DASHBOARDS.map((item) => (
+          {previewDashboards.map((item) => (
             <article key={item.id} className="space-y-4">
               <div className="relative aspect-[16/10] w-full overflow-hidden bg-white border-2 border-[#171a3d]/12">
                 <Image

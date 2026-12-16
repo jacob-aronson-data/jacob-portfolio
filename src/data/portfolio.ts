@@ -102,6 +102,33 @@ export const DASHBOARDS: DashboardItem[] = [
     tableauUrl:
       "https://public.tableau.com/app/profile/jacob.aronson/viz/ABriefHistoryofMusic/HistoryofMusic",
   },
+  {
+    id: "social-media-demographics",
+    questionTitle: "How do demographics shape social media usage?",
+    description:
+      "Analyzes 2025 Pew Research survey data across political affiliation and age groups to show how user bases diverge across major platforms.",
+    imagePath: "/dashboards/Politics.jpg",
+    tableauUrl:
+      "https://public.tableau.com/app/profile/jacob.aronson/viz/techuse_17788768873160/Politics",
+  },
+  {
+    id: "nyc-squirrels",
+    questionTitle: "Where are squirrels spotted across NYC neighborhood parks?",
+    description:
+      "Maps 2020 NYC Squirrel Census sightings across eight Manhattan and Brooklyn parks in a small-multiples spatial view.",
+    imagePath: "/dashboards/Page 2.jpg",
+    tableauUrl:
+      "https://public.tableau.com/app/profile/jacob.aronson/viz/AWindowIntotheLivesofNYCSquirrels/Page2",
+  },
+  {
+    id: "gbbo-difficulty",
+    questionTitle: "What actually makes a Great British Bake Off recipe difficult?",
+    description:
+      "Compares ingredient counts, step complexity, and dietary restrictions across GBBO recipes with a head-to-head recipe explorer.",
+    imagePath: "/dashboards/Baking Difficulty.png",
+    tableauUrl:
+      "https://public.tableau.com/app/profile/jacob.aronson/viz/GreatBritishBake-OffRecipeDifficultyAnalysis/BakingDifficulty",
+  },
 ];
 
 export const EXPERIENCE: ExperienceItem[] = [
