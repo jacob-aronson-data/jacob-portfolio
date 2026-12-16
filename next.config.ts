@@ -11,6 +11,10 @@ const nextConfig: NextConfig = {
         source: "/between-the-lines/:path*",
         destination: "https://jacob-aronson-data.github.io/:path*",
       },
+      {
+        source: "/assets/:path*",
+        destination: "https://jacob-aronson-data.github.io/assets/:path*",
+      },
     ];
   },
 };
