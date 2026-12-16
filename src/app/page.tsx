@@ -2,10 +2,10 @@ import Navbar from "@/components/Navbar";
 import HeroCanvas from "@/components/HeroCanvas";
 import DashboardGrid from "@/components/DashboardGrid";
 import { AboutSection, Footer } from "@/components/AboutAndFooter";
-import { getRecentBlogPosts } from "@/lib/rss";
+import { getAllBtlPosts } from "@/lib/between-the-lines";
 
-export default async function HomePage() {
-  const recentPosts = await getRecentBlogPosts(3);
+export default function HomePage() {
+  const recentPosts = getAllBtlPosts().slice(0, 3);
 
   return (
     <>

@@ -1,9 +1,10 @@
+import Link from "next/link";
 import Image from "next/image";
 import { SITE_CONFIG } from "@/data/portfolio";
-import { BlogPost } from "@/lib/rss";
+import type { BtlPost } from "@/lib/between-the-lines";
 
 interface HeroCanvasProps {
-  recentPosts: BlogPost[];
+  recentPosts: BtlPost[];
 }
 
 export default function HeroCanvas({ recentPosts }: HeroCanvasProps) {
@@ -72,34 +73,30 @@ export default function HeroCanvas({ recentPosts }: HeroCanvasProps) {
               </p>
             </div>
 
-            <a
+            <Link
               href={SITE_CONFIG.links.blog}
-              target="_blank"
-              rel="noopener noreferrer"
               className="text-sm font-bold underline text-[#2b3bd6] shrink-0 pt-1"
             >
               All posts
-            </a>
+            </Link>
           </div>
 
           <div className="border-t-2 border-[#171a3d]/15">
-            {recentPosts.slice(0, 3).map((post, idx) => (
+            {recentPosts.slice(0, 3).map((post) => (
               <article
-                key={`${post.link}-${idx}`}
+                key={post.slug}
                 className="border-b-2 border-[#171a3d]/15 py-3.5 space-y-1"
               >
                 <h3 className="text-[1.15rem] sm:text-[1.25rem] leading-snug">
-                  <a
-                    href={post.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                  <Link
+                    href={`/between-the-lines/${post.slug}`}
                     className="underline text-[#171a3d]"
                   >
                     {post.title}
-                  </a>
+                  </Link>
                 </h3>
-                {post.pubDate && (
-                  <p className="text-sm text-[#171a3d]/65">{post.pubDate}</p>
+                {post.date && (
+                  <p className="text-sm text-[#171a3d]/65">{post.date}</p>
                 )}
               </article>
             ))}

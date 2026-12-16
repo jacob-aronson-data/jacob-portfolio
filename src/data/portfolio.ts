@@ -28,8 +28,7 @@ export const SITE_CONFIG = {
     "I build clear dashboards, model messy datasets, and use data to test assumptions and bring objectivity to complex questions.",
   email: "jacob.aronson33@gmail.com",
   links: {
-    blog: "https:///between-the-lines",
-    blogRss: "https:///between-the-lines/feed.xml",
+    blog: "/between-the-lines",
     tableau: "https://public.tableau.com/app/profile/jacob.aronson/vizzes",
     github: "https://github.com/jacob-aronson-data",
     linkedin: "https://www.linkedin.com/in/jacob-aronson-745173260/",
