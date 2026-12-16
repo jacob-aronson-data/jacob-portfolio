@@ -39,31 +39,12 @@ export default async function BtlArticlePage({
     <div className="min-h-screen bg-[var(--paper)] text-[var(--ink)]">
       {/* Compact Between The Lines Publication Header */}
       <header className="border-b-2 border-[var(--ink)]/15 bg-[var(--paper)]">
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
-          <Link
-            href="/between-the-lines"
-            className="inline-flex items-center gap-2.5 font-extrabold text-[var(--ink)] hover:text-[var(--cobalt)]"
-          >
-            <Image
-              src="/btl-logo.png"
-              alt="Between The Lines"
-              width={32}
-              height={32}
-              className="h-8 w-8 rounded-lg border border-[var(--ink)] bg-white object-contain p-0.5"
-            />
-            <span>Between The Lines</span>
-          </Link>
-
-          <Link
-            href="/"
-            className="text-sm font-semibold text-[var(--cobalt)] hover:text-[var(--coral)]"
-          >
-            ← Jacob Aronson
-          </Link>
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
+          ...
         </div>
       </header>
 
-      <main className="mx-auto max-w-3xl px-6 py-12">
+      <main className="mx-auto max-w-5xl px-6 py-12">
         {/* Article Header */}
         <div className="border-b-2 border-[var(--ink)]/15 pb-8">
           <div className="flex flex-wrap items-center gap-3 text-xs font-bold uppercase tracking-wider">
