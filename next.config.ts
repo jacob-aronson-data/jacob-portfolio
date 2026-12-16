@@ -5,11 +5,11 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/between-the-lines",
-        destination: "https://jacob-aronson-data.github.io/between-the-lines/",
+        destination: "https://jacob-aronson-data.github.io/",
       },
       {
         source: "/between-the-lines/:path*",
-        destination: "https://jacob-aronson-data.github.io/between-the-lines/:path*",
+        destination: "https://jacob-aronson-data.github.io/:path*",
       },
     ];
   },
