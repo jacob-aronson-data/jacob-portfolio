@@ -1,0 +1,33 @@
+{
+  "blotter": [
+    {
+      "id": "b1",
+      "date": "2026-12-13",
+      "tag": "Box Office",
+      "text": "Weekly grosses rose +$3.19M vs. prior week across 37 shows."
+    },
+    {
+      "id": "b2",
+      "date": "2026-12-12",
+      "tag": "Casting",
+      "text": "Add your latest stunt casting, replacement, or closing notice here."
+    }
+  ],
+  "picks": {
+    "hamilton": {
+      "verdict": "Must-See Splurge",
+      "reviewTag": "Rave",
+      "note": "Still sets the ceiling on ticket price and demand."
+    },
+    "wicked": {
+      "verdict": "Crowd-Pleaser",
+      "reviewTag": "Rave",
+      "note": "Massive seat volume with strong capacity."
+    },
+    "oh-mary": {
+      "verdict": "Critics' Favorite",
+      "reviewTag": "Rave",
+      "note": "High-price play holding near-sellout capacity."
+    }
+  }
+}
