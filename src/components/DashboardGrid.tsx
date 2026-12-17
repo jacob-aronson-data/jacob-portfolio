@@ -13,71 +13,135 @@ interface FeaturedTile {
 }
 
 function BroadwayThumbnail() {
+  const grossBars = [
+    { label: "HAMILTON", w: 312, active: true },
+    { label: "OTHER DESERT CITIES", w: 264, active: false },
+    { label: "MUCH ADO ABOUT NOTHING", w: 218, active: false },
+    { label: "CURSED CHILD", w: 212, active: false },
+    { label: "THE LION KING", w: 205, active: false },
+  ];
+
+  const ticketBars = [
+    { label: "OTHER DESERT CITIES", w: 280, active: false },
+    { label: "HAMILTON", w: 242, active: true },
+    { label: "OH, MARY!", w: 154, active: false },
+    { label: "MUCH ADO ABOUT NOTHING", w: 145, active: false },
+    { label: "MJ", w: 138, active: false },
+  ];
+
   return (
     <div
-      className="relative h-full w-full overflow-hidden bg-[#f8f5f6] text-[#101b36]"
+      className="relative h-full w-full overflow-hidden bg-[#f4f5f7] text-[#101b36]"
       aria-hidden="true"
     >
-      <svg viewBox="0 0 640 400" className="block h-full w-full">
-        <rect x="0" y="0" width="640" height="400" fill="#f4f7fa" />
-        {/* Top playbill masthead */}
-        <rect x="0" y="0" width="640" height="58" fill="#101b36" />
-        <rect x="0" y="58" width="640" height="6" fill="#6e2336" />
-        <text
-          x="24"
-          y="37"
-          fill="#ffffff"
-          fontSize="22"
-          fontWeight="900"
-          letterSpacing="3"
-        >
-          PLAYBILL ANALYTICS
+      <svg viewBox="0 0 640 360" className="block h-full w-full">
+        <rect x="0" y="0" width="640" height="360" fill="#f4f5f7" />
+
+        {/* Slim filter bar */}
+        <rect x="18" y="16" width="604" height="34" fill="#ffffff" stroke="#101b36" strokeOpacity="0.14" />
+        <rect x="18" y="16" width="604" height="3" fill="#101b36" />
+        <rect x="32" y="26" width="68" height="14" fill="#101b36" />
+        <text x="66" y="37" textAnchor="middle" fill="#ffffff" fontSize="9.5" fontWeight="800">
+          ALL SHOWS
         </text>
-        <text
-          x="616"
-          y="36"
-          textAnchor="end"
-          fill="#f3c6d0"
-          fontSize="14"
-          fontWeight="700"
-        >
-          WEEKLY GROSSES
+        <rect x="110" y="26" width="54" height="14" fill="#f8f2f4" stroke="#6e2336" strokeOpacity="0.35" />
+        <text x="137" y="37" textAnchor="middle" fill="#6e2336" fontSize="9.5" fontWeight="700">
+          TOP 10
+        </text>
+        <text x="608" y="37" textAnchor="end" fill="#64748b" fontSize="9.5" fontWeight="700">
+          LINKED HIGHLIGHT
         </text>
 
-        {/* Left mini KPI stack */}
-        <rect x="24" y="84" width="180" height="86" fill="#ffffff" stroke="#101b36" strokeOpacity="0.18" />
-        <rect x="24" y="84" width="180" height="5" fill="#6e2336" />
-        <text x="38" y="112" fill="#6e2336" fontSize="12" fontWeight="800">WEEKLY GROSS</text>
-        <text x="38" y="148" fill="#101b36" fontSize="26" fontWeight="900">$45.7M</text>
+        {/* Compact Best / Lowest strip */}
+        <rect x="18" y="60" width="194" height="54" fill="#ffffff" stroke="#101b36" strokeOpacity="0.14" />
+        <rect x="18" y="60" width="4" height="54" fill="#101b36" />
+        <text x="32" y="77" fill="#64748b" fontSize="8.5" fontWeight="800">GROSS · BEST</text>
+        <text x="32" y="95" fill="#101b36" fontSize="14" fontWeight="900">$3.23M</text>
+        <text x="32" y="109" fill="#6e2336" fontSize="8.5" fontWeight="700">LOW · $338K</text>
 
-        <rect x="24" y="184" width="180" height="86" fill="#ffffff" stroke="#101b36" strokeOpacity="0.18" />
-        <rect x="24" y="184" width="180" height="5" fill="#24476e" />
-        <text x="38" y="212" fill="#24476e" fontSize="12" fontWeight="800">MEAN CAPACITY</text>
-        <text x="38" y="248" fill="#101b36" fontSize="26" fontWeight="900">88.4%</text>
+        <rect x="223" y="60" width="194" height="54" fill="#ffffff" stroke="#101b36" strokeOpacity="0.14" />
+        <rect x="223" y="60" width="4" height="54" fill="#6e2336" />
+        <text x="237" y="77" fill="#64748b" fontSize="8.5" fontWeight="800">TICKET · BEST</text>
+        <text x="237" y="95" fill="#101b36" fontSize="14" fontWeight="900">$352</text>
+        <text x="237" y="109" fill="#6e2336" fontSize="8.5" fontWeight="700">LOW · $64</text>
 
-        <rect x="24" y="284" width="180" height="86" fill="#f8f2f4" stroke="#6e2336" strokeOpacity="0.3" />
-        <text x="38" y="312" fill="#6e2336" fontSize="12" fontWeight="800">HIGH / LOW</text>
-        <text x="38" y="338" fill="#101b36" fontSize="14" fontWeight="700">HAMILTON · $3.2M</text>
-        <text x="38" y="358" fill="#475569" fontSize="12">FANTASTICKS · $338K</text>
+        <rect x="428" y="60" width="194" height="54" fill="#ffffff" stroke="#101b36" strokeOpacity="0.14" />
+        <rect x="428" y="60" width="4" height="54" fill="#101b36" />
+        <text x="442" y="77" fill="#64748b" fontSize="8.5" fontWeight="800">ROOM FILL · BEST</text>
+        <text x="442" y="95" fill="#101b36" fontSize="14" fontWeight="900">101%</text>
+        <text x="442" y="109" fill="#6e2336" fontSize="8.5" fontWeight="700">LOW · 0%</text>
 
-        {/* Right demand vs pricing scatter preview */}
-        <rect x="224" y="84" width="392" height="286" fill="#ffffff" stroke="#101b36" strokeOpacity="0.18" />
-        <text x="244" y="112" fill="#101b36" fontSize="14" fontWeight="800">
-          Demand vs. Pricing Power
+        {/* Left linked bar chart: Weekly Gross */}
+        <rect x="18" y="126" width="296" height="218" fill="#ffffff" stroke="#101b36" strokeOpacity="0.14" />
+        <text x="32" y="148" fill="#101b36" fontSize="12" fontWeight="900">
+          Weekly Gross
         </text>
-        <line x1="256" y1="238" x2="594" y2="238" stroke="#6e2336" strokeDasharray="6 5" strokeOpacity="0.55" />
-        <line x1="256" y1="336" x2="594" y2="336" stroke="#101b36" strokeOpacity="0.35" />
-        <line x1="256" y1="132" x2="256" y2="336" stroke="#101b36" strokeOpacity="0.35" />
+        {grossBars.map((bar, i) => {
+          const y = 164 + i * 35;
+          return (
+            <g key={bar.label}>
+              <text
+                x="32"
+                y={y + 9}
+                fill={bar.active ? "#101b36" : "#475569"}
+                fontSize="8.5"
+                fontWeight={bar.active ? "800" : "600"}
+              >
+                {i + 1}. {bar.label}
+              </text>
+              <rect
+                x="32"
+                y={y + 13}
+                width="268"
+                height="13"
+                fill={bar.active ? "#f8f2f4" : "#f4f5f7"}
+              />
+              <rect
+                x="32"
+                y={y + 13}
+                width={Math.min(268, bar.w * 0.85)}
+                height="13"
+                fill={bar.active ? "#101b36" : "#94a3b8"}
+              />
+            </g>
+          );
+        })}
 
-        <circle cx="310" cy="306" r="10" fill="#f4f7fa" stroke="#24476e" strokeWidth="3" />
-        <circle cx="366" cy="272" r="13" fill="#f4f7fa" stroke="#24476e" strokeWidth="3" />
-        <circle cx="424" cy="244" r="16" fill="#f8f2f4" stroke="#6e2336" strokeWidth="3" />
-        <circle cx="486" cy="186" r="22" fill="#6e2336" stroke="#101b36" strokeWidth="3" />
-        <text x="516" y="190" fill="#101b36" fontSize="14" fontWeight="800">HAMILTON</text>
-        <circle cx="548" cy="252" r="18" fill="#f8f2f4" stroke="#6e2336" strokeWidth="3" />
-        <text x="512" y="284" fill="#6e2336" fontSize="13" fontWeight="700">WICKED</text>
-        <circle cx="348" cy="154" r="12" fill="#f4f7fa" stroke="#24476e" strokeWidth="3" />
-        <text x="368" y="158" fill="#24476e" fontSize="12" fontWeight="700">DESERT CITIES</text>
+        {/* Right linked bar chart: Avg. Ticket Price */}
+        <rect x="326" y="126" width="296" height="218" fill="#ffffff" stroke="#101b36" strokeOpacity="0.14" />
+        <text x="340" y="148" fill="#101b36" fontSize="12" fontWeight="900">
+          Avg. Ticket Price
+        </text>
+        {ticketBars.map((bar, i) => {
+          const y = 164 + i * 35;
+          return (
+            <g key={bar.label}>
+              <text
+                x="340"
+                y={y + 9}
+                fill={bar.active ? "#6e2336" : "#475569"}
+                fontSize="8.5"
+                fontWeight={bar.active ? "800" : "600"}
+              >
+                {i + 1}. {bar.label}
+              </text>
+              <rect
+                x="340"
+                y={y + 13}
+                width="268"
+                height="13"
+                fill={bar.active ? "#f8f2f4" : "#f4f5f7"}
+              />
+              <rect
+                x="340"
+                y={y + 13}
+                width={Math.min(268, bar.w * 0.9)}
+                height="13"
+                fill={bar.active ? "#6e2336" : "#cbd5e1"}
+              />
+            </g>
+          );
+        })}
       </svg>
     </div>
   );
@@ -102,7 +166,7 @@ export default function DashboardGrid() {
       title: "Which Broadway Shows Command Pricing Power and Fill the Room?",
       platform: "Next.js App",
       description:
-        "Weekly grosses, period-over-period deltas, per-show highs and lows, capacity rankings, and an optional show spotlight.",
+        "Linked side-by-side bar charts, Best/Lowest cards, and an optional playbill spotlight.",
       href: "/projects/broadway",
     },
     ...(firstTableau
