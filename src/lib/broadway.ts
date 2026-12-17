@@ -74,3 +74,9 @@ export function getAllBroadwaySnapshots(): BroadwaySnapshot[] {
 export function getBroadwayPicks(): BroadwayPicksData {
   return JSON.parse(fs.readFileSync(PICKS_PATH, "utf8")) as BroadwayPicksData;
 }
+
+export function getBroadwayArtworkPath(slug: string): string | null {
+  // Populate this map only with files that actually exist under public/images/broadway/
+  const verifiedArtwork: Record<string, string> = {};
+  return verifiedArtwork[slug] ?? null;
+}
