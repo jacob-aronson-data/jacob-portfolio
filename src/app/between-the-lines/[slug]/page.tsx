@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
+import React, { isValidElement } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { getAllBtlPosts, getBtlPostBySlug } from "@/lib/between-the-lines";
@@ -23,6 +24,34 @@ export async function generateMetadata({
   };
 }
 
+function TableauEmbedCard({ src, title }: { src: string; title?: string }) {
+  return (
+    <div className="my-8 overflow-hidden rounded-2xl border-2 border-[var(--ink)] bg-white p-2 shadow-[4px_4px_0px_var(--ink)]">
+      <iframe
+        src={src}
+        title={title || "Interactive Tableau Dashboard"}
+        className="h-[780px] w-full rounded-xl border-0 bg-white"
+        allowFullScreen
+      />
+    </div>
+  );
+}
+
+function extractIframeSrcFromText(children: React.ReactNode): string | null {
+  const text = React.Children.toArray(children)
+    .map((child) => {
+      if (typeof child === "string") return child;
+      if (isValidElement<{ children?: React.ReactNode }>(child)) {
+        return extractIframeSrcFromText(child.props.children) ?? "";
+      }
+      return "";
+    })
+    .join(" ");
+
+  const match = text.match(/<iframe[^>]*\ssrc=["']([^"']+)["']/i);
+  return match?.[1] ?? null;
+}
+
 export default async function BtlArticlePage({
   params,
 }: {
@@ -40,7 +69,26 @@ export default async function BtlArticlePage({
       {/* Compact Between The Lines Publication Header */}
       <header className="border-b-2 border-[var(--ink)]/15 bg-[var(--paper)]">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-          ...
+          <Link
+            href="/between-the-lines"
+            className="inline-flex items-center gap-2.5 font-extrabold text-[var(--ink)] hover:text-[var(--cobalt)]"
+          >
+            <Image
+              src="/btl-logo.png"
+              alt="Between The Lines"
+              width={32}
+              height={32}
+              className="h-8 w-8 rounded-lg border border-[var(--ink)] bg-white object-contain p-0.5"
+            />
+            <span>Between The Lines</span>
+          </Link>
+
+          <Link
+            href="/"
+            className="text-sm font-semibold text-[var(--cobalt)] hover:text-[var(--coral)]"
+          >
+            ← Jacob Aronson
+          </Link>
         </div>
       </header>
 
@@ -86,7 +134,15 @@ export default async function BtlArticlePage({
               h3: ({ children }) => (
                 <h3 className="mt-8 text-xl font-extrabold">{children}</h3>
               ),
-              p: ({ children }) => <p className="leading-relaxed">{children}</p>,
+              p: ({ children }) => {
+                const iframeSrc = extractIframeSrcFromText(children);
+                if (iframeSrc) {
+                  return <TableauEmbedCard src={iframeSrc} title={post.title} />;
+                }
+                return <p className="leading-relaxed">{children}</p>;
+              },
+              iframe: ({ src, title }) =>
+                src ? <TableauEmbedCard src={src} title={title || post.title} /> : null,
               ul: ({ children }) => (
                 <ul className="list-disc space-y-2 pl-6">{children}</ul>
               ),
