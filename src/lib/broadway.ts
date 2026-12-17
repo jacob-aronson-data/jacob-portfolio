@@ -54,7 +54,7 @@ export interface BroadwayPicksData {
 }
 
 const DATA_DIR = path.join(process.cwd(), "src", "data", "broadway");
-const PICKS_PATH = path.join(process.cwd(), "src", "data", "broadway-picks.json");
+const PICKS_PATH = path.join(DATA_DIR, "broadway-picks.json");
 
 export function getBroadwayIndex(): BroadwayIndex {
   const indexPath = path.join(DATA_DIR, "index.json");
