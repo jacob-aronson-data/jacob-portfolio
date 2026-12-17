@@ -1,10 +1,62 @@
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import React, { isValidElement } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { getAllBtlPosts, getBtlPostBySlug } from "@/lib/between-the-lines";
+
+const TABLEAU_EMBED_REGEX =
+  /(?:<div[^>]*>\s*)?<iframe[^>]*\ssrc=["'](https?:\/\/[^"']*public\.tableau\.com[^"']*)["'][^>]*>[\s\S]*?<\/iframe>(?:\s*<\/div>)?/gi;
+
+type ContentSegment =
+  | { type: "markdown"; value: string }
+  | { type: "tableau"; src: string };
+
+function TableauEmbedCard({ src, title }: { src: string; title?: string }) {
+  return (
+    <div className="my-8 overflow-hidden rounded-2xl border-2 border-[var(--ink)] bg-white p-2 shadow-[4px_4px_0px_var(--ink)]">
+      <iframe
+        src={src}
+        title={title || "Interactive Tableau Dashboard"}
+        className="h-[780px] w-full rounded-xl border-0 bg-white"
+        allowFullScreen
+      />
+    </div>
+  );
+}
+
+function splitContentWithTableauEmbeds(content: string): ContentSegment[] {
+  const segments: ContentSegment[] = [];
+  let lastIndex = 0;
+
+  for (const match of content.matchAll(TABLEAU_EMBED_REGEX)) {
+    const fullMatch = match[0];
+    const src = match[1];
+    const index = match.index ?? 0;
+
+    if (index > lastIndex) {
+      const before = content.slice(lastIndex, index).trim();
+      if (before) {
+        segments.push({ type: "markdown", value: before });
+      }
+    }
+
+    if (src) {
+      segments.push({ type: "tableau", src });
+    }
+
+    lastIndex = index + fullMatch.length;
+  }
+
+  if (lastIndex < content.length) {
+    const after = content.slice(lastIndex).trim();
+    if (after) {
+      segments.push({ type: "markdown", value: after });
+    }
+  }
+
+  return segments;
+}
 
 export async function generateStaticParams() {
   return getAllBtlPosts().map((post) => ({ slug: post.slug }));
@@ -22,34 +74,6 @@ export async function generateMetadata({
     title: `${post.title} — Between The Lines`,
     description: post.excerpt,
   };
-}
-
-function TableauEmbedCard({ src, title }: { src: string; title?: string }) {
-  return (
-    <div className="my-8 overflow-hidden rounded-2xl border-2 border-[var(--ink)] bg-white p-2 shadow-[4px_4px_0px_var(--ink)]">
-      <iframe
-        src={src}
-        title={title || "Interactive Tableau Dashboard"}
-        className="h-[780px] w-full rounded-xl border-0 bg-white"
-        allowFullScreen
-      />
-    </div>
-  );
-}
-
-function extractIframeSrcFromText(children: React.ReactNode): string | null {
-  const text = React.Children.toArray(children)
-    .map((child) => {
-      if (typeof child === "string") return child;
-      if (isValidElement<{ children?: React.ReactNode }>(child)) {
-        return extractIframeSrcFromText(child.props.children) ?? "";
-      }
-      return "";
-    })
-    .join(" ");
-
-  const match = text.match(/<iframe[^>]*\ssrc=["']([^"']+)["']/i);
-  return match?.[1] ?? null;
 }
 
 export default async function BtlArticlePage({
@@ -123,88 +147,95 @@ export default async function BtlArticlePage({
 
         {/* Article Body */}
         <article className="mt-10 space-y-6 text-[17px] leading-relaxed">
-          <ReactMarkdown
-            remarkPlugins={[remarkGfm]}
-            components={{
-              h2: ({ children }) => (
-                <h2 className="mt-12 border-b border-[var(--ink)]/15 pb-2 text-2xl font-extrabold sm:text-3xl">
-                  {children}
-                </h2>
-              ),
-              h3: ({ children }) => (
-                <h3 className="mt-8 text-xl font-extrabold">{children}</h3>
-              ),
-              p: ({ children }) => {
-                const iframeSrc = extractIframeSrcFromText(children);
-                if (iframeSrc) {
-                  return <TableauEmbedCard src={iframeSrc} title={post.title} />;
-                }
-                return <p className="leading-relaxed">{children}</p>;
-              },
-              iframe: ({ src, title }) =>
-                src ? <TableauEmbedCard src={src} title={title || post.title} /> : null,
-              ul: ({ children }) => (
-                <ul className="list-disc space-y-2 pl-6">{children}</ul>
-              ),
-              ol: ({ children }) => (
-                <ol className="list-decimal space-y-2 pl-6">{children}</ol>
-              ),
-              blockquote: ({ children }) => (
-                <blockquote className="rounded-r-xl border-l-4 border-[var(--marigold)] bg-white/90 px-5 py-3.5 italic text-[var(--ink)]/90">
-                  {children}
-                </blockquote>
-              ),
-              table: ({ children }) => (
-                <div className="my-6 overflow-x-auto rounded-xl border-2 border-[var(--ink)] bg-white shadow-[4px_4px_0px_var(--ink)]">
-                  <table className="w-full border-collapse text-left text-sm">
-                    {children}
-                  </table>
-                </div>
-              ),
-              thead: ({ children }) => (
-                <thead className="border-b-2 border-[var(--ink)] bg-[var(--marigold)]/40 font-extrabold">
-                  {children}
-                </thead>
-              ),
-              th: ({ children }) => <th className="px-4 py-3">{children}</th>,
-              td: ({ children }) => (
-                <td className="border-t border-[var(--ink)]/15 px-4 py-3 align-top">
-                  {children}
-                </td>
-              ),
-              code: ({ children }) => (
-                <code className="rounded bg-[var(--ink)]/10 px-1.5 py-0.5 font-mono text-sm">
-                  {children}
-                </code>
-              ),
-              img: ({ src, alt }) => (
-                <figure className="my-8 overflow-hidden rounded-2xl border-2 border-[var(--ink)] bg-white p-2 shadow-[4px_4px_0px_var(--ink)]">
-                  <img
-                    src={src}
-                    alt={alt || ""}
-                    className="mx-auto max-h-[560px] w-full object-contain"
-                  />
-                  {alt && (
-                    <figcaption className="px-3 py-2 text-center text-xs font-medium text-[var(--ink)]/70">
-                      {alt}
-                    </figcaption>
-                  )}
-                </figure>
-              ),
-              a: ({ href, children }) => (
-                <a
-                  href={href}
-                  className="font-semibold text-[var(--cobalt)] underline hover:text-[var(--coral)]"
-                  target={href?.startsWith("http") ? "_blank" : undefined}
-                  rel={href?.startsWith("http") ? "noopener noreferrer" : undefined}
-                >
-                  {children}
-                </a>
-              ),
-            }}
-          >
-            {post.content}
-          </ReactMarkdown>
+          {splitContentWithTableauEmbeds(post.content).map((segment, index) => {
+            if (segment.type === "tableau") {
+              return (
+                <TableauEmbedCard
+                  key={`tableau-${index}`}
+                  src={segment.src}
+                  title={post.title}
+                />
+              );
+            }
+
+            return (
+              <ReactMarkdown
+                key={`md-${index}`}
+                remarkPlugins={[remarkGfm]}
+                components={{
+                  h2: ({ children }) => (
+                    <h2 className="mt-12 border-b border-[var(--ink)]/15 pb-2 text-2xl font-extrabold sm:text-3xl">
+                      {children}
+                    </h2>
+                  ),
+                  h3: ({ children }) => (
+                    <h3 className="mt-8 text-xl font-extrabold">{children}</h3>
+                  ),
+                  p: ({ children }) => <p className="leading-relaxed">{children}</p>,
+                  ul: ({ children }) => (
+                    <ul className="list-disc space-y-2 pl-6">{children}</ul>
+                  ),
+                  ol: ({ children }) => (
+                    <ol className="list-decimal space-y-2 pl-6">{children}</ol>
+                  ),
+                  blockquote: ({ children }) => (
+                    <blockquote className="rounded-r-xl border-l-4 border-[var(--marigold)] bg-white/90 px-5 py-3.5 italic text-[var(--ink)]/90">
+                      {children}
+                    </blockquote>
+                  ),
+                  table: ({ children }) => (
+                    <div className="my-6 overflow-x-auto rounded-xl border-2 border-[var(--ink)] bg-white shadow-[4px_4px_0px_var(--ink)]">
+                      <table className="w-full border-collapse text-left text-sm">
+                        {children}
+                      </table>
+                    </div>
+                  ),
+                  thead: ({ children }) => (
+                    <thead className="border-b-2 border-[var(--ink)] bg-[var(--marigold)]/40 font-extrabold">
+                      {children}
+                    </thead>
+                  ),
+                  th: ({ children }) => <th className="px-4 py-3">{children}</th>,
+                  td: ({ children }) => (
+                    <td className="border-t border-[var(--ink)]/15 px-4 py-3 align-top">
+                      {children}
+                    </td>
+                  ),
+                  code: ({ children }) => (
+                    <code className="rounded bg-[var(--ink)]/10 px-1.5 py-0.5 font-mono text-sm">
+                      {children}
+                    </code>
+                  ),
+                  img: ({ src, alt }) => (
+                    <figure className="my-8 overflow-hidden rounded-2xl border-2 border-[var(--ink)] bg-white p-2 shadow-[4px_4px_0px_var(--ink)]">
+                      <img
+                        src={src}
+                        alt={alt || ""}
+                        className="mx-auto max-h-[560px] w-full object-contain"
+                      />
+                      {alt && (
+                        <figcaption className="px-3 py-2 text-center text-xs font-medium text-[var(--ink)]/70">
+                          {alt}
+                        </figcaption>
+                      )}
+                    </figure>
+                  ),
+                  a: ({ href, children }) => (
+                    <a
+                      href={href}
+                      className="font-semibold text-[var(--cobalt)] underline hover:text-[var(--coral)]"
+                      target={href?.startsWith("http") ? "_blank" : undefined}
+                      rel={href?.startsWith("http") ? "noopener noreferrer" : undefined}
+                    >
+                      {children}
+                    </a>
+                  ),
+                }}
+              >
+                {segment.value}
+              </ReactMarkdown>
+            );
+          })}
         </article>
 
         {/* More from Between The Lines */}
