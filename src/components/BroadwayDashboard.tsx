@@ -106,7 +106,6 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
 
   const activePrevShow = activeShow ? prevShowMap.get(activeShow.slug) : undefined;
 
-  // Filtered KPI totals + PoP comparisons
   const kpis = useMemo(() => {
     const totalGross = filteredShows.reduce((acc, s) => acc + s.gross, 0);
     const totalAttendance = filteredShows.reduce((acc, s) => acc + s.attendance, 0);
@@ -150,7 +149,25 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
     };
   }, [filteredShows, prevSnapshot, typeFilter, minCapacity]);
 
-  // Left-column breakdown by production type
+  const marketStats = useMemo(() => {
+    const sortedGross = [...snapshot.shows].sort((a, b) => b.gross - a.gross);
+    const top5Gross = sortedGross.slice(0, 5).reduce((sum, s) => sum + s.gross, 0);
+    const top5Share =
+      snapshot.summary.totalGross > 0
+        ? (top5Gross / snapshot.summary.totalGross) * 100
+        : 0;
+    const soldOutCount = snapshot.shows.filter((s) => s.capacityPct >= 98).length;
+    const premiumCount = snapshot.shows.filter((s) => s.avgTicket >= 175).length;
+    const medianTicket = (() => {
+      const prices = [...snapshot.shows].map((s) => s.avgTicket).sort((a, b) => a - b);
+      if (prices.length === 0) return 0;
+      const mid = Math.floor(prices.length / 2);
+      return prices.length % 2 === 0 ? (prices[mid - 1] + prices[mid]) / 2 : prices[mid];
+    })();
+
+    return { top5Share, soldOutCount, premiumCount, medianTicket };
+  }, [snapshot]);
+
   const typeBreakdown = useMemo(() => {
     const groups = new Map<string, { count: number; gross: number; attendance: number }>();
     for (const s of snapshot.shows) {
@@ -170,14 +187,13 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
       .sort((a, b) => b.gross - a.gross);
   }, [snapshot]);
 
-  // Scatter geometry + collision-aware label placement
   const scatter = useMemo(() => {
     const width = 680;
-    const height = 310;
-    const padL = 62;
-    const padR = 24;
-    const padT = 22;
-    const padB = 42;
+    const height = 320;
+    const padL = 64;
+    const padR = 26;
+    const padT = 24;
+    const padB = 44;
 
     const source = filteredShows.length > 0 ? filteredShows : snapshot.shows;
     const attendees = source.map((s) => s.attendance);
@@ -201,7 +217,6 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
       return { show, x, y };
     });
 
-    // Priority order for labels: hovered -> selected -> top grossers -> remaining
     const priority = [...points].sort((a, b) => {
       const score = (p: typeof a) => {
         if (p.show.slug === hovered?.show.slug) return 1000000000;
@@ -228,26 +243,26 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
       if (!isPinned && placedCount >= maxAutoLabels) continue;
 
       const text = p.show.show.length > 20 ? `${p.show.show.slice(0, 19)}…` : p.show.show;
-      const estW = Math.max(36, text.length * 5.6);
+      const estW = Math.max(36, text.length * 5.7);
       const estH = 12;
 
-      const candidates: { x: number; y: number; anchor: "start" | "end"; box: { x1: number; y1: number; x2: number; y2: number } }[] = [
+      const candidates = [
         {
           x: p.x + 8,
           y: p.y - 6,
-          anchor: "start",
+          anchor: "start" as const,
           box: { x1: p.x + 8, y1: p.y - 6 - estH, x2: p.x + 8 + estW, y2: p.y - 2 },
         },
         {
           x: p.x - 8,
           y: p.y - 6,
-          anchor: "end",
+          anchor: "end" as const,
           box: { x1: p.x - 8 - estW, y1: p.y - 6 - estH, x2: p.x - 8, y2: p.y - 2 },
         },
         {
           x: p.x + 8,
           y: p.y + 14,
-          anchor: "start",
+          anchor: "start" as const,
           box: { x1: p.x + 8, y1: p.y + 2, x2: p.x + 8 + estW, y2: p.y + 16 },
         },
       ];
@@ -268,6 +283,11 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
       }
     }
 
+    const medianY =
+      height -
+      padB -
+      ((marketStats.medianTicket - minPrice) / priceSpan) * (height - padT - padB);
+
     const maxGross = Math.max(1, ...source.map((s) => s.gross));
 
     return {
@@ -281,22 +301,23 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
       maxAtt,
       minPrice,
       maxPrice,
+      medianY,
       points,
       labelMap,
       maxGross,
     };
-  }, [filteredShows, snapshot.shows, hovered?.show.slug, selectedSlug, showAllScatterLabels]);
+  }, [filteredShows, snapshot.shows, hovered?.show.slug, selectedSlug, showAllScatterLabels, marketStats.medianTicket]);
 
   const maxAttendanceMetric = Math.max(1, ...filteredShows.map((s) => s.attendance));
   const maxPriceMetric = Math.max(1, ...filteredShows.map((s) => s.avgTicket));
 
   return (
     <div className="relative grid gap-6 lg:grid-cols-12">
-      {/* FULL LEFT COLUMN: Controls, Filters, Breakdown, Briefing, Selection */}
+      {/* FULL MAROON-TRIMMED LEFT RAIL */}
       <aside className="space-y-5 lg:col-span-4 lg:sticky lg:top-6 lg:self-start">
-        <section className="border border-neutral-300 bg-white p-4 dark:border-neutral-700 dark:bg-neutral-950">
-          <div className="flex items-center justify-between">
-            <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-600 dark:text-neutral-400">
+        <section className="border border-[#6b1d2f]/35 border-t-4 border-t-[#6b1d2f] bg-[#fcf9f9] p-4 dark:border-[#9e354d]/40 dark:border-t-[#b8435d] dark:bg-neutral-950">
+          <div className="flex items-center justify-between border-b border-[#6b1d2f]/15 pb-2">
+            <h2 className="text-sm font-bold tracking-tight text-[#541423] dark:text-[#f3c6d0]">
               Controls &amp; Filters
             </h2>
             <button
@@ -307,24 +328,24 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
                 setMinCapacity(0);
                 setSortOrder("desc");
               }}
-              className="text-[11px] underline underline-offset-2 text-neutral-600 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-white"
+              className="text-xs font-medium text-[#6b1d2f] underline underline-offset-2 hover:text-[#3d0d18] dark:text-[#e6a4b3]"
             >
-              Reset
+              Reset all
             </button>
           </div>
-          <p className="mt-1 text-[11px] leading-relaxed text-neutral-500">
-            Scope KPIs, scatter plot, and rankings by week, production type, or capacity floor.
+          <p className="mt-2 text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
+            Slice KPIs, scatter plot, and rankings by reporting week, genre, or seat-utilization floor.
           </p>
 
           <div className="mt-4 space-y-3.5">
             <div>
-              <label className="block text-[11px] font-medium text-neutral-700 dark:text-neutral-300">
-                Reporting Week (PoP compares to prior snapshot)
+              <label className="block text-xs font-semibold text-neutral-800 dark:text-neutral-200">
+                Reporting Week
               </label>
               <select
                 value={snapshot.weekEnding}
                 onChange={(e) => setSelectedWeek(e.target.value)}
-                className="mt-1 w-full border border-neutral-300 bg-white px-2.5 py-1.5 text-xs text-neutral-900 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
+                className="mt-1 w-full border border-[#6b1d2f]/30 bg-white px-2.5 py-1.5 text-xs font-medium text-neutral-900 focus:border-[#6b1d2f] focus:outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
               >
                 {snapshots.map((s) => (
                   <option key={s.weekEnding} value={s.weekEnding}>
@@ -335,32 +356,32 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
             </div>
 
             <div>
-              <label className="block text-[11px] font-medium text-neutral-700 dark:text-neutral-300">
+              <label className="block text-xs font-semibold text-neutral-800 dark:text-neutral-200">
                 Search Show or Theatre
               </label>
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="e.g. Hamilton, Imperial..."
-                className="mt-1 w-full border border-neutral-300 bg-white px-2.5 py-1.5 text-xs text-neutral-900 placeholder:text-neutral-400 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
+                placeholder="Hamilton, Imperial, Wicked..."
+                className="mt-1 w-full border border-neutral-300 bg-white px-2.5 py-1.5 text-xs text-neutral-900 placeholder:text-neutral-400 focus:border-[#6b1d2f] focus:outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100"
               />
             </div>
 
             <div>
-              <span className="block text-[11px] font-medium text-neutral-700 dark:text-neutral-300">
+              <span className="block text-xs font-semibold text-neutral-800 dark:text-neutral-200">
                 Production Type
               </span>
-              <div className="mt-1 grid grid-cols-2 gap-1.5 sm:grid-cols-4 lg:grid-cols-2">
+              <div className="mt-1.5 grid grid-cols-2 gap-1.5">
                 {availableTypes.map((t) => (
                   <button
                     key={t}
                     type="button"
                     onClick={() => setTypeFilter(t)}
-                    className={`border px-2 py-1 text-xs transition ${
+                    className={`border px-2.5 py-1.5 text-xs font-medium transition ${
                       typeFilter === t
-                        ? "border-neutral-900 bg-neutral-900 text-white dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-950"
-                        : "border-neutral-300 text-neutral-700 hover:border-neutral-500 dark:border-neutral-700 dark:text-neutral-300"
+                        ? "border-[#6b1d2f] bg-[#6b1d2f] text-white"
+                        : "border-neutral-300 bg-white text-neutral-700 hover:border-[#6b1d2f]/60 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300"
                     }`}
                   >
                     {t}
@@ -370,11 +391,11 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
             </div>
 
             <div>
-              <div className="flex items-center justify-between text-[11px]">
-                <label htmlFor="cap-slider" className="font-medium text-neutral-700 dark:text-neutral-300">
+              <div className="flex items-center justify-between text-xs">
+                <label htmlFor="cap-slider" className="font-semibold text-neutral-800 dark:text-neutral-200">
                   Minimum Capacity
                 </label>
-                <span className="tabular-nums text-neutral-600 dark:text-neutral-400">
+                <span className="font-semibold tabular-nums text-[#6b1d2f] dark:text-[#e6a4b3]">
                   {minCapacity}%+
                 </span>
               </div>
@@ -386,16 +407,16 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
                 step={5}
                 value={minCapacity}
                 onChange={(e) => setMinCapacity(Number(e.target.value))}
-                className="mt-1 w-full accent-neutral-900 dark:accent-neutral-100"
+                className="mt-1.5 w-full accent-[#6b1d2f]"
               />
             </div>
 
-            <div className="flex items-center justify-between border-t border-neutral-200 pt-3 text-xs dark:border-neutral-800">
-              <span className="text-neutral-600 dark:text-neutral-400">Ranking direction</span>
+            <div className="flex items-center justify-between border-t border-[#6b1d2f]/15 pt-3 text-xs">
+              <span className="text-neutral-600 dark:text-neutral-400">Sort rankings</span>
               <button
                 type="button"
                 onClick={() => setSortOrder((o) => (o === "desc" ? "asc" : "desc"))}
-                className="border border-neutral-300 px-2.5 py-1 text-[11px] font-medium dark:border-neutral-700"
+                className="border border-[#6b1d2f]/40 bg-white px-2.5 py-1 text-xs font-medium text-[#541423] hover:bg-[#6b1d2f]/5 dark:bg-neutral-900 dark:text-[#f3c6d0]"
               >
                 {sortOrder === "desc" ? "Highest first" : "Lowest first"}
               </button>
@@ -403,29 +424,49 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
           </div>
         </section>
 
-        {/* Gross Share by Production Type */}
-        <section className="border border-neutral-300 bg-white p-4 dark:border-neutral-700 dark:bg-neutral-950">
-          <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-600 dark:text-neutral-400">
-            Gross Share by Type
+        {/* Market Concentration & Breadth */}
+        <section className="border border-[#6b1d2f]/25 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-950">
+          <h2 className="border-l-2 border-[#6b1d2f] pl-2.5 text-sm font-bold text-neutral-950 dark:text-white">
+            Market Breadth &amp; Concentration
           </h2>
-          <p className="mt-1 text-[11px] text-neutral-500">
-            Unfiltered weekly mix across {snapshot.shows.length} active productions.
-          </p>
-          <div className="mt-3 space-y-2.5">
+          <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
+            <div className="border border-neutral-200 bg-[#fcf9f9] p-2 dark:border-neutral-800 dark:bg-neutral-900/50">
+              <dt className="text-[10px] font-medium text-neutral-500">Top 5 Share</dt>
+              <dd className="mt-0.5 text-sm font-bold tabular-nums text-[#6b1d2f] dark:text-[#e6a4b3]">
+                {marketStats.top5Share.toFixed(0)}%
+              </dd>
+            </div>
+            <div className="border border-neutral-200 bg-[#fcf9f9] p-2 dark:border-neutral-800 dark:bg-neutral-900/50">
+              <dt className="text-[10px] font-medium text-neutral-500">98%+ Cap</dt>
+              <dd className="mt-0.5 text-sm font-bold tabular-nums text-neutral-900 dark:text-white">
+                {marketStats.soldOutCount}
+              </dd>
+            </div>
+            <div className="border border-neutral-200 bg-[#fcf9f9] p-2 dark:border-neutral-800 dark:bg-neutral-900/50">
+              <dt className="text-[10px] font-medium text-neutral-500">Median Tix</dt>
+              <dd className="mt-0.5 text-sm font-bold tabular-nums text-neutral-900 dark:text-white">
+                {formatMoney(marketStats.medianTicket)}
+              </dd>
+            </div>
+          </dl>
+
+          <div className="mt-4 space-y-2.5 border-t border-neutral-200 pt-3 dark:border-neutral-800">
+            <p className="text-xs font-semibold text-neutral-800 dark:text-neutral-200">
+              Gross Mix by Production Type
+            </p>
             {typeBreakdown.map((g) => (
               <div key={g.type} className="space-y-1">
                 <div className="flex items-baseline justify-between text-xs">
                   <span className="font-medium text-neutral-900 dark:text-neutral-100">
-                    {g.type}{" "}
-                    <span className="font-normal text-neutral-500">({g.count})</span>
+                    {g.type} <span className="text-neutral-500">({g.count})</span>
                   </span>
                   <span className="tabular-nums text-neutral-700 dark:text-neutral-300">
                     {formatMoney(g.gross)} · {g.grossShare.toFixed(0)}%
                   </span>
                 </div>
-                <div className="h-1.5 w-full bg-neutral-200 dark:bg-neutral-800">
+                <div className="h-2 w-full bg-[#6b1d2f]/10 dark:bg-neutral-800">
                   <div
-                    className="h-full bg-neutral-900 dark:bg-neutral-200"
+                    className="h-full bg-[#6b1d2f] dark:bg-[#b8435d]"
                     style={{ width: `${Math.min(100, g.grossShare)}%` }}
                   />
                 </div>
@@ -435,49 +476,49 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
         </section>
 
         {/* Selected Show Inspector */}
-        <section className="border border-neutral-300 bg-white p-4 dark:border-neutral-700 dark:bg-neutral-950">
+        <section className="border border-[#6b1d2f]/25 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-950">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-600 dark:text-neutral-400">
+            <h2 className="border-l-2 border-[#6b1d2f] pl-2.5 text-sm font-bold text-neutral-950 dark:text-white">
               Selected Production
             </h2>
             {activePick?.reviewTag && (
-              <span className="border border-neutral-400 px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-neutral-700 dark:border-neutral-600 dark:text-neutral-300">
+              <span className="border border-[#6b1d2f]/40 bg-[#fcf9f9] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-[#6b1d2f] dark:text-[#e6a4b3]">
                 {activePick.reviewTag}
               </span>
             )}
           </div>
           {activeShow ? (
-            <div className="mt-3 space-y-2">
+            <div className="mt-3 space-y-2.5">
               <div>
-                <h3 className="text-sm font-semibold text-neutral-950 dark:text-white">
+                <h3 className="text-base font-bold text-neutral-950 dark:text-white">
                   {activeShow.show}
                 </h3>
-                <p className="text-[11px] text-neutral-500">
+                <p className="text-xs text-neutral-500">
                   {activeShow.theatre} · {activeShow.type}
                 </p>
               </div>
               <dl className="grid grid-cols-2 gap-2 border-y border-neutral-200 py-2.5 text-xs dark:border-neutral-800">
                 <div>
-                  <dt className="text-[10px] uppercase text-neutral-500">Weekly Gross</dt>
-                  <dd className="font-medium tabular-nums">{formatMoney(activeShow.gross)}</dd>
+                  <dt className="text-[10px] font-medium text-neutral-500">Weekly Gross</dt>
+                  <dd className="font-semibold tabular-nums">{formatMoney(activeShow.gross)}</dd>
                 </div>
                 <div>
-                  <dt className="text-[10px] uppercase text-neutral-500">Avg. Ticket</dt>
-                  <dd className="font-medium tabular-nums">{formatMoney(activeShow.avgTicket)}</dd>
+                  <dt className="text-[10px] font-medium text-neutral-500">Avg. Ticket</dt>
+                  <dd className="font-semibold tabular-nums">{formatMoney(activeShow.avgTicket)}</dd>
                 </div>
                 <div>
-                  <dt className="text-[10px] uppercase text-neutral-500">Attendance</dt>
-                  <dd className="font-medium tabular-nums">
+                  <dt className="text-[10px] font-medium text-neutral-500">Attendance</dt>
+                  <dd className="font-semibold tabular-nums">
                     {activeShow.attendance.toLocaleString()}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[10px] uppercase text-neutral-500">Capacity</dt>
-                  <dd className="font-medium tabular-nums">{activeShow.capacityPct}%</dd>
+                  <dt className="text-[10px] font-medium text-neutral-500">Capacity</dt>
+                  <dd className="font-semibold tabular-nums">{activeShow.capacityPct}%</dd>
                 </div>
               </dl>
               {activePrevShow && (
-                <p className="text-[11px] tabular-nums text-neutral-600 dark:text-neutral-400">
+                <p className="text-xs tabular-nums text-neutral-600 dark:text-neutral-400">
                   vs. {prevSnapshot?.weekEnding}:{" "}
                   {formatPctDelta(activeShow.gross, activePrevShow.gross) ?? "flat"} gross,{" "}
                   {formatPctDelta(activeShow.avgTicket, activePrevShow.avgTicket) ?? "flat"} price
@@ -493,12 +534,12 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
         </section>
 
         {/* Editorial Blotter */}
-        <section className="border border-neutral-300 bg-white p-4 dark:border-neutral-700 dark:bg-neutral-950">
-          <h2 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-600 dark:text-neutral-400">
+        <section className="border border-[#6b1d2f]/25 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-950">
+          <h2 className="border-l-2 border-[#6b1d2f] pl-2.5 text-sm font-bold text-neutral-950 dark:text-white">
             Notes &amp; Blotter
           </h2>
-          <p className="mt-1 text-[11px] text-neutral-500">
-            Logged in <code className="text-[10px]">broadway-picks.json</code>.
+          <p className="mt-1 text-xs text-neutral-500">
+            Source: <code className="text-[11px] text-[#6b1d2f] dark:text-[#e6a4b3]">broadway-picks.json</code>
           </p>
           <ul className="mt-3 space-y-3">
             {picks.blotter.map((entry) => (
@@ -506,11 +547,11 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
                 key={entry.id}
                 className="border-t border-neutral-200 pt-2.5 first:border-t-0 first:pt-0 dark:border-neutral-800"
               >
-                <div className="flex items-center justify-between text-[10px] uppercase tracking-wider text-neutral-500">
-                  <span className="font-semibold text-neutral-800 dark:text-neutral-200">
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className="font-bold text-[#6b1d2f] dark:text-[#e6a4b3]">
                     {entry.tag}
                   </span>
-                  <span className="tabular-nums">{entry.date}</span>
+                  <span className="tabular-nums text-neutral-500">{entry.date}</span>
                 </div>
                 <p className="mt-1 text-xs leading-relaxed text-neutral-700 dark:text-neutral-300">
                   {entry.text}
@@ -521,20 +562,20 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
         </section>
       </aside>
 
-      {/* RIGHT WORKSPACE: KPIs, Scatter, Rankings */}
+      {/* RIGHT WORKSPACE */}
       <div className="min-w-0 space-y-6 lg:col-span-8">
-        {/* 4 Informative KPI Cards with PoP */}
+        {/* KPI Strip with PoP */}
         <section aria-label="Key performance indicators">
-          <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
-            <p className="text-[11px] text-neutral-600 dark:text-neutral-400">
-              Showing <strong className="font-semibold text-neutral-950 dark:text-white">{filteredShows.length}</strong>{" "}
+          <div className="mb-2.5 flex flex-wrap items-baseline justify-between gap-2 border-b border-[#6b1d2f]/25 pb-2">
+            <p className="text-xs text-neutral-700 dark:text-neutral-300">
+              Showing <strong className="font-bold text-[#541423] dark:text-[#f3c6d0]">{filteredShows.length}</strong>{" "}
               of {snapshot.shows.length} productions for week ending{" "}
-              <strong className="font-semibold text-neutral-950 dark:text-white">{snapshot.weekEnding}</strong>.
+              <strong className="font-bold text-neutral-950 dark:text-white">{snapshot.weekEnding}</strong>.
             </p>
-            <span className="text-[11px] text-neutral-500">
+            <span className="text-xs text-neutral-500">
               {kpis.hasPrev
                 ? `PoP baseline: ${prevSnapshot?.weekEnding}`
-                : "PoP baseline: add a second weekly JSON snapshot to unlock WoW deltas"}
+                : "PoP baseline: add prior weekly snapshot for WoW deltas"}
             </span>
           </div>
 
@@ -566,21 +607,21 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
           </div>
         </section>
 
-        {/* Scatter Plot: Monochrome, Collision-Aware Labels + Tooltip */}
-        <section className="border border-neutral-300 bg-white p-4 dark:border-neutral-700 dark:bg-neutral-950">
+        {/* Scatter Plot */}
+        <section className="border border-[#6b1d2f]/25 border-t-2 border-t-[#6b1d2f] bg-white p-4 dark:border-neutral-800 dark:border-t-[#b8435d] dark:bg-neutral-950">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2 className="text-sm font-semibold text-neutral-950 dark:text-white">
+              <h2 className="text-base font-bold text-neutral-950 dark:text-white">
                 Demand vs. Pricing Power (Attendance × Avg. Ticket)
               </h2>
-              <p className="mt-0.5 text-[11px] text-neutral-500">
-                Circle area scales with weekly gross. Hover for full metrics; click to pin in the left inspector.
+              <p className="mt-0.5 text-xs text-neutral-500">
+                Bubble area reflects weekly gross; dashed line marks median ticket price ({formatMoney(marketStats.medianTicket)}). Hover for details; click to pin.
               </p>
             </div>
             <button
               type="button"
               onClick={() => setShowAllScatterLabels((v) => !v)}
-              className="border border-neutral-300 px-2.5 py-1 text-[11px] text-neutral-700 hover:border-neutral-600 dark:border-neutral-700 dark:text-neutral-300"
+              className="border border-[#6b1d2f]/40 bg-[#fcf9f9] px-3 py-1 text-xs font-medium text-[#541423] hover:bg-[#6b1d2f]/10 dark:bg-neutral-900 dark:text-[#f3c6d0]"
             >
               {showAllScatterLabels ? "Top non-overlapping labels" : "Attempt all labels"}
             </button>
@@ -594,37 +635,44 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
               aria-label="Scatter plot comparing attendance and average ticket price"
               onMouseLeave={() => setHovered(null)}
             >
-              {/* Grid & Axes */}
+              {/* Median price reference */}
+              <line
+                x1={scatter.padL}
+                y1={scatter.medianY}
+                x2={scatter.width - scatter.padR}
+                y2={scatter.medianY}
+                stroke="#6b1d2f"
+                strokeOpacity={0.35}
+                strokeDasharray="4 4"
+              />
+
+              {/* Axes */}
               <line
                 x1={scatter.padL}
                 y1={scatter.height - scatter.padB}
                 x2={scatter.width - scatter.padR}
                 y2={scatter.height - scatter.padB}
-                stroke="currentColor"
-                className="text-neutral-400 dark:text-neutral-600"
+                stroke="#6b1d2f"
+                strokeOpacity={0.55}
               />
               <line
                 x1={scatter.padL}
                 y1={scatter.padT}
                 x2={scatter.padL}
                 y2={scatter.height - scatter.padB}
-                stroke="currentColor"
-                className="text-neutral-400 dark:text-neutral-600"
+                stroke="#6b1d2f"
+                strokeOpacity={0.55}
               />
 
               {/* Axis Labels */}
-              <text
-                x={scatter.padL}
-                y={scatter.height - 12}
-                className="fill-neutral-500 text-[10px] tabular-nums"
-              >
+              <text x={scatter.padL} y={scatter.height - 12} className="fill-neutral-500 text-[10px] tabular-nums">
                 {scatter.minAtt.toLocaleString()} att
               </text>
               <text
                 x={(scatter.padL + scatter.width - scatter.padR) / 2}
                 y={scatter.height - 12}
                 textAnchor="middle"
-                className="fill-neutral-600 text-[10px] font-medium dark:fill-neutral-400"
+                className="fill-[#6b1d2f] text-[10px] font-semibold dark:fill-[#e6a4b3]"
               >
                 Weekly Attendance →
               </text>
@@ -637,12 +685,7 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
                 {scatter.maxAtt.toLocaleString()} att
               </text>
 
-              <text
-                x={scatter.padL - 8}
-                y={scatter.padT + 6}
-                textAnchor="end"
-                className="fill-neutral-500 text-[10px] tabular-nums"
-              >
+              <text x={scatter.padL - 8} y={scatter.padT + 6} textAnchor="end" className="fill-neutral-500 text-[10px] tabular-nums">
                 {formatMoney(scatter.maxPrice)}
               </text>
               <text
@@ -654,7 +697,7 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
                 {formatMoney(scatter.minPrice)}
               </text>
 
-              {/* Points (Monochrome ink hierarchy) */}
+              {/* Points */}
               {scatter.points.map(({ show, x, y }) => {
                 const isSelected = show.slug === selectedSlug;
                 const isHovered = show.slug === hovered?.show.slug;
@@ -677,19 +720,9 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
                       cx={x}
                       cy={y}
                       r={isHovered || isSelected ? radius + 1.5 : radius}
-                      fill={
-                        isHovered || isSelected
-                          ? "currentColor"
-                          : "transparent"
-                      }
-                      stroke="currentColor"
-                      strokeWidth={isHovered || isSelected ? 2 : 1.25}
-                      fillOpacity={isHovered || isSelected ? 0.92 : 0}
-                      className={
-                        isHovered || isSelected
-                          ? "text-neutral-950 dark:text-white"
-                          : "text-neutral-700/80 dark:text-neutral-300/80"
-                      }
+                      fill={isHovered || isSelected ? "#6b1d2f" : "#fcf9f9"}
+                      stroke={isHovered || isSelected ? "#3d0d18" : "#6b1d2f"}
+                      strokeWidth={isHovered || isSelected ? 2 : 1.35}
                     />
                     {label && (
                       <text
@@ -698,8 +731,8 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
                         textAnchor={label.anchor}
                         className={`text-[9.5px] tabular-nums ${
                           isHovered || isSelected
-                            ? "fill-neutral-950 font-semibold dark:fill-white"
-                            : "fill-neutral-600 dark:fill-neutral-400"
+                            ? "fill-[#541423] font-bold dark:fill-[#f3c6d0]"
+                            : "fill-neutral-700 dark:fill-neutral-300"
                         }`}
                       >
                         {show.show.length > 20 ? `${show.show.slice(0, 19)}…` : show.show}
@@ -712,7 +745,7 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
           </div>
         </section>
 
-        {/* Rankings: Attendance & Pricing */}
+        {/* Rankings */}
         <div className="grid gap-6 md:grid-cols-2">
           <RankingTable
             title="Attendance Ranking"
@@ -736,7 +769,7 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
           />
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-neutral-200 pt-3 text-xs text-neutral-500 dark:border-neutral-800">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#6b1d2f]/20 pt-3 text-xs text-neutral-600 dark:text-neutral-400">
           <span>
             {showAllRows
               ? `Showing all ${filteredShows.length} matching productions.`
@@ -746,7 +779,7 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
             <button
               type="button"
               onClick={() => setShowAllRows((v) => !v)}
-              className="font-medium text-neutral-900 underline underline-offset-2 dark:text-neutral-100"
+              className="font-semibold text-[#6b1d2f] underline underline-offset-2 dark:text-[#e6a4b3]"
             >
               {showAllRows ? "Collapse to Top 10" : `Expand all ${filteredShows.length} rows`}
             </button>
@@ -754,22 +787,22 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
         </div>
       </div>
 
-      {/* Floating Tooltip for Hover Overflow / Exact Readout */}
+      {/* Floating Tooltip */}
       {hovered && (
         <div
-          className="pointer-events-none fixed z-50 w-60 border border-neutral-900 bg-white p-2.5 text-xs shadow-sm dark:border-neutral-100 dark:bg-neutral-950"
+          className="pointer-events-none fixed z-50 w-60 border border-[#6b1d2f] bg-white p-2.5 text-xs shadow-md dark:bg-neutral-950"
           style={{
             left: Math.min(window.innerWidth - 264, hovered.clientX + 14),
             top: Math.min(window.innerHeight - 130, hovered.clientY + 14),
           }}
         >
-          <p className="font-semibold text-neutral-950 dark:text-white">
+          <p className="font-bold text-[#541423] dark:text-[#f3c6d0]">
             {hovered.show.show}
           </p>
           <p className="text-[11px] text-neutral-500">
             {hovered.show.theatre} · {hovered.show.type}
           </p>
-          <div className="mt-1.5 grid grid-cols-2 gap-1 border-t border-neutral-200 pt-1.5 tabular-nums dark:border-neutral-800">
+          <div className="mt-1.5 grid grid-cols-2 gap-1 border-t border-[#6b1d2f]/20 pt-1.5 tabular-nums">
             <span>Gross: {formatMoney(hovered.show.gross)}</span>
             <span>Avg: {formatMoney(hovered.show.avgTicket)}</span>
             <span>Att: {hovered.show.attendance.toLocaleString()}</span>
@@ -793,17 +826,17 @@ function KpiCard({
   delta: string | null;
 }) {
   return (
-    <div className="border border-neutral-300 bg-white p-3.5 dark:border-neutral-700 dark:bg-neutral-950">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-700 dark:text-neutral-300">
+    <div className="border border-[#6b1d2f]/25 border-t-2 border-t-[#6b1d2f] bg-white p-3.5 dark:border-neutral-800 dark:border-t-[#b8435d] dark:bg-neutral-950">
+      <p className="text-xs font-bold text-[#541423] dark:text-[#f3c6d0]">
         {title}
       </p>
-      <p className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums text-neutral-950 dark:text-white">
+      <p className="mt-1.5 text-2xl font-bold tracking-tight tabular-nums text-neutral-950 dark:text-white">
         {value}
       </p>
       <p className="mt-1 text-[11px] tabular-nums text-neutral-600 dark:text-neutral-400">
         {delta ?? "No prior snapshot"}
       </p>
-      <p className="mt-1 text-[10px] text-neutral-500">{subtitle}</p>
+      <p className="mt-1 text-[11px] text-neutral-500">{subtitle}</p>
     </div>
   );
 }
@@ -828,11 +861,11 @@ function RankingTable({
   barRatio: (row: BroadwayShowRow) => number;
 }) {
   return (
-    <section className="min-w-0 border border-neutral-300 bg-white p-4 dark:border-neutral-700 dark:bg-neutral-950">
-      <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-neutral-800 dark:text-neutral-200">
+    <section className="min-w-0 border border-[#6b1d2f]/25 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-950">
+      <h2 className="border-l-2 border-[#6b1d2f] pl-2.5 text-sm font-bold text-neutral-950 dark:text-white">
         {title}
       </h2>
-      <p className="mt-0.5 text-[11px] text-neutral-500">{subtitle}</p>
+      <p className="mt-1 text-xs text-neutral-500">{subtitle}</p>
 
       <div className="mt-3 divide-y divide-neutral-200 dark:divide-neutral-800">
         {rows.map((row, idx) => {
@@ -844,24 +877,26 @@ function RankingTable({
               onClick={() => onSelect(row.slug)}
               className={`block w-full py-2 text-left transition ${
                 isSelected
-                  ? "bg-neutral-100 px-2 -mx-2 dark:bg-neutral-900"
-                  : "hover:bg-neutral-50 dark:hover:bg-neutral-900/50"
+                  ? "-mx-2 bg-[#6b1d2f]/10 px-2 dark:bg-[#6b1d2f]/25"
+                  : "hover:bg-[#fcf9f9] dark:hover:bg-neutral-900/50"
               }`}
             >
               <div className="flex items-baseline justify-between gap-2">
-                <span className="truncate text-xs font-medium text-neutral-950 dark:text-white">
-                  <span className="mr-1.5 tabular-nums text-neutral-500">{idx + 1}.</span>
+                <span className="truncate text-xs font-semibold text-neutral-950 dark:text-white">
+                  <span className="mr-1.5 font-bold tabular-nums text-[#6b1d2f] dark:text-[#e6a4b3]">
+                    {idx + 1}.
+                  </span>
                   {row.show}
                 </span>
-                <span className="shrink-0 text-xs font-semibold tabular-nums text-neutral-900 dark:text-neutral-100">
+                <span className="shrink-0 text-xs font-bold tabular-nums text-neutral-900 dark:text-neutral-100">
                   {valueText(row)}
                 </span>
               </div>
-              <div className="mt-1 flex items-center justify-between gap-3 text-[10px] text-neutral-500">
+              <div className="mt-1 flex items-center justify-between gap-3 text-[11px] text-neutral-500">
                 <span className="truncate">{metaText(row)}</span>
-                <span className="h-1 w-14 shrink-0 bg-neutral-200 dark:bg-neutral-800">
+                <span className="h-1.5 w-16 shrink-0 bg-[#6b1d2f]/10 dark:bg-neutral-800">
                   <span
-                    className="block h-full bg-neutral-800 dark:bg-neutral-300"
+                    className="block h-full bg-[#6b1d2f] dark:bg-[#b8435d]"
                     style={{ width: `${Math.max(4, Math.min(100, barRatio(row) * 100))}%` }}
                   />
                 </span>
