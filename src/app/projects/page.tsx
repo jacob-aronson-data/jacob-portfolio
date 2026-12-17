@@ -7,44 +7,55 @@ import { DASHBOARDS, SITE_CONFIG } from "@/data/portfolio";
 export const metadata = {
   title: `Data Projects — ${SITE_CONFIG.name}`,
   description:
-    "Interactive web dashboards, Tableau workbooks, and future Sigma Computing data projects by Jacob Aronson.",
+    "Interactive dashboards, Tableau workbooks, and future Sigma Computing data projects by Jacob Aronson.",
 };
 
-interface RepertoireApp {
+interface DataProjectEntry {
   id: string;
   title: string;
-  platform: "Next.js App" | "Sigma Computing";
-  status: "Live" | "Planned";
+  platform: "Next.js App" | "Tableau Public" | "Sigma Computing";
   description: string;
   href?: string;
+  external?: boolean;
+  imagePath?: string;
+  badge?: string;
 }
 
-const INTERACTIVE_REPERTOIRE: RepertoireApp[] = [
-  {
-    id: "broadway",
-    title: "Broadway Grosses & Capacity Dashboard",
-    platform: "Next.js App",
-    status: "Live",
-    description:
-      "Weekly box office KPIs, PoP deltas, per-show highs and lows, demand-vs-price scatter plot, and optional show spotlight.",
-    href: "/projects/broadway",
-  },
-  {
-    id: "sigma-repertoire",
-    title: "Sigma Computing Data Apps (Repertoire Slot)",
-    platform: "Sigma Computing",
-    status: "Planned",
-    description:
-      "Reserved data-project track for cloud warehouse workbooks, operational KPIs, and live writeback models.",
-  },
-];
-
 export default function ProjectsPage() {
+  const catalog: DataProjectEntry[] = [
+    {
+      id: "broadway-app",
+      title: "Broadway Grosses & Capacity Dashboard",
+      platform: "Next.js App",
+      description:
+        "Weekly box office KPIs, PoP deltas, per-show highs and lows, demand-vs-price scatter plot, and optional production spotlight.",
+      href: "/projects/broadway",
+      badge: "BWY",
+    },
+    ...DASHBOARDS.map((item) => ({
+      id: item.id,
+      title: item.questionTitle,
+      platform: "Tableau Public" as const,
+      description: item.description,
+      href: item.tableauUrl,
+      external: true,
+      imagePath: item.imagePath,
+    })),
+    {
+      id: "sigma-repertoire",
+      title: "Sigma Computing Data Apps (Upcoming)",
+      platform: "Sigma Computing",
+      description:
+        "Reserved repertoire track for cloud warehouse workbooks, operational KPIs, and writeback models.",
+      badge: "SIGMA",
+    },
+  ];
+
   return (
     <>
       <Navbar />
       <main className="flex-1 w-full bg-[#f2f4fb] text-[#171a3d] pt-10 pb-20 sm:pt-14 sm:pb-24">
-        <div className="w-full px-6 md:px-12 space-y-12">
+        <div className="w-full px-6 md:px-12 space-y-10">
           <div className="space-y-3 border-b-2 border-[#171a3d]/15 pb-8">
             <p className="text-sm font-bold">
               <Link href="/" className="underline text-[#2b3bd6]">
@@ -64,90 +75,74 @@ export default function ProjectsPage() {
                 Full Tableau Public profile
               </a>
             </div>
-            <p className="text-lg text-[#171a3d]/85 max-w-[64ch]">
-              Unified repertoire of interactive web dashboards, Tableau Public
-              workbooks, and upcoming Sigma Computing applications.
+            <p className="text-lg text-[#171a3d]/85 max-w-[62ch]">
+              Unified repertoire of interactive web apps, Tableau Public
+              workbooks, and upcoming Sigma Computing projects.
             </p>
           </div>
 
-          <section className="space-y-4">
-            <h2 className="text-[1.75rem] text-[#171a3d]">
-              Interactive Apps &amp; Warehouse Repertoire
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {INTERACTIVE_REPERTOIRE.map((app) => (
-                <article
-                  key={app.id}
-                  className="border-2 border-[#171a3d]/15 border-t-4 border-t-[#6e2336] bg-white p-6 flex flex-col justify-between gap-4"
-                >
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between gap-2 text-xs font-bold uppercase tracking-wider">
-                      <span className="text-[#6e2336]">{app.platform}</span>
-                      <span className="text-[#171a3d]/70">{app.status}</span>
-                    </div>
-                    <h3 className="text-[1.45rem] leading-tight text-[#171a3d]">
-                      {app.title}
-                    </h3>
-                    <p className="text-[1rem] text-[#171a3d]/85">
-                      {app.description}
-                    </p>
-                  </div>
-                  {app.href ? (
-                    <Link
-                      href={app.href}
-                      className="inline-flex w-fit border border-[#171a3d] bg-[#171a3d] px-4 py-2 text-sm font-bold text-white no-underline hover:bg-[#6e2336] hover:border-[#6e2336]"
-                    >
-                      Open Dashboard →
-                    </Link>
-                  ) : (
-                    <span className="text-sm font-semibold text-[#171a3d]/60">
-                      Repertoire slot ready for future Sigma link
-                    </span>
-                  )}
-                </article>
-              ))}
-            </div>
-          </section>
-
-          <section className="space-y-6">
-            <h2 className="text-[1.75rem] text-[#171a3d]">
-              Tableau Public Workbooks
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-x-10 gap-y-12 items-start">
-              {DASHBOARDS.map((item) => (
-                <article key={item.id} className="space-y-4">
-                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-white border-2 border-[#171a3d]/12">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-x-10 gap-y-12 items-start">
+            {catalog.map((item) => (
+              <article key={item.id} className="space-y-4">
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-white border-2 border-[#171a3d]/12">
+                  {item.imagePath ? (
                     <Image
                       src={item.imagePath}
-                      alt={item.questionTitle}
+                      alt={item.title}
                       fill
                       sizes="(max-width: 768px) 100vw, 33vw"
                       className="object-cover object-top"
                     />
-                  </div>
+                  ) : (
+                    <div className="flex h-full w-full flex-col justify-between bg-[#101b36] p-5 text-white border-t-4 border-t-[#6e2336]">
+                      <span className="text-xs font-bold uppercase tracking-wider text-[#f3c6d0]">
+                        {item.platform}
+                      </span>
+                      <div>
+                        <p className="text-3xl font-black tracking-tight">
+                          {item.badge ?? "APP"}
+                        </p>
+                        <p className="text-xs text-white/80 mt-1">
+                          {item.href ? "Interactive Data Project" : "Repertoire Slot"}
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </div>
 
-                  <div className="space-y-2">
-                    <h3 className="text-[1.4rem] leading-tight">
-                      {item.questionTitle}
-                    </h3>
-                    <p className="text-[1rem] text-[#171a3d]/85">
-                      {item.description}
-                    </p>
-                    <p className="pt-0.5">
+                <div className="space-y-2">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#6e2336]">
+                    {item.platform}
+                  </p>
+                  <h2 className="text-[1.4rem] leading-tight">{item.title}</h2>
+                  <p className="text-[1rem] text-[#171a3d]/85">{item.description}</p>
+                  <p className="pt-0.5">
+                    {item.href && item.external ? (
                       <a
-                        href={item.tableauUrl}
+                        href={item.href}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="font-bold underline text-[#2b3bd6]"
                       >
                         Open on Tableau Public
                       </a>
-                    </p>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </section>
+                    ) : item.href ? (
+                      <Link
+                        href={item.href}
+                        className="font-bold underline text-[#6e2336]"
+                      >
+                        Open interactive dashboard
+                      </Link>
+                    ) : (
+                      <span className="text-sm font-semibold text-[#171a3d]/60">
+                        Coming to repertoire
+                      </span>
+                    )}
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
         </div>
       </main>
       <Footer />

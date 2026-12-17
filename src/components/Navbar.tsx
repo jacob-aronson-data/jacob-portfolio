@@ -19,9 +19,6 @@ export default function Navbar() {
           <Link href="/projects" className="underline text-white">
             Visualizations
           </Link>
-          <Link href="/projects/broadway" className="underline text-white">
-            Broadway
-          </Link>
           <Link href="/writing" className="underline text-white">
             Blogs
           </Link>

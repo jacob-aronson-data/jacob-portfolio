@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { BroadwaySnapshot, BroadwayShowRow } from "@/lib/broadway";
 
@@ -54,8 +55,7 @@ function PlaybillArt({
   size?: "sm" | "md";
 }) {
   const monogram = getMonogram(show.show);
-  const isPlay = show.type === "Play";
-  const accent = isPlay ? SLATE_BLUE : MAROON;
+  const accent = show.type === "Play" ? SLATE_BLUE : MAROON;
   const dims = size === "sm" ? "h-10 w-8" : "h-24 w-20";
 
   return (
@@ -211,6 +211,8 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
         ? (prevGross ?? 0) / prevAttendance
         : undefined;
 
+    const selloutCount = filteredShows.filter((s) => s.capacityPct >= 98).length;
+
     return {
       totalGross,
       grossDelta: formatPctDelta(totalGross, prevGross),
@@ -220,6 +222,7 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
       capacityDelta: formatPointDelta(avgCapacity, prevCapacity, " pts"),
       avgTicket,
       ticketDelta: formatPctDelta(avgTicket, prevTicket),
+      selloutCount,
       hasPrev,
     };
   }, [filteredShows, prevSnapshot, typeFilter, minCapacity]);
@@ -242,6 +245,18 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
       priceLow: byPrice[byPrice.length - 1],
     };
   }, [filteredShows, snapshot.shows]);
+
+  const quickPicks = useMemo(() => {
+    const slugs = ["hamilton", "wicked", defaultSlug].filter(Boolean) as string[];
+    const seen = new Set<string>();
+    return slugs
+      .map((slug) => snapshot.shows.find((s) => s.slug === slug))
+      .filter((s): s is BroadwayShowRow => {
+        if (!s || seen.has(s.slug)) return false;
+        seen.add(s.slug);
+        return true;
+      });
+  }, [snapshot.shows, defaultSlug]);
 
   const medianTicket = useMemo(() => {
     const prices = [...snapshot.shows].map((s) => s.avgTicket).sort((a, b) => a - b);
@@ -403,65 +418,100 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
   };
 
   return (
-    <div className="relative grid gap-6 xl:grid-cols-12 items-start">
-      {/* COLUMN 1 (3 cols): Filters + Weekly Briefing + Optional Spotlight */}
-      <aside className="min-w-0 space-y-4 xl:col-span-3">
-        <section
-          className="border border-[#101b36]/20 border-t-4 p-4"
-          style={{ borderTopColor: NAVY, backgroundColor: SURFACE_BLUE }}
+    <div className="space-y-5">
+      {/* Consistent back-navigation + marquee ribbon */}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#101b36]/15 pb-3 text-sm">
+        <div className="flex flex-wrap items-center gap-2 font-bold">
+          <Link href="/" className="underline text-[#2b3bd6]">
+            Home
+          </Link>
+          <span className="text-slate-400">/</span>
+          <Link href="/projects" className="underline text-[#2b3bd6]">
+            Data Projects
+          </Link>
+          <span className="text-slate-400">/</span>
+          <span style={{ color: NAVY }}>Broadway</span>
+        </div>
+
+        <div
+          className="flex flex-wrap items-center gap-2 border px-3 py-1 text-xs font-bold"
+          style={{ borderColor: MAROON, backgroundColor: MAROON_SOFT, color: MAROON }}
         >
-          <div className="flex items-center justify-between gap-2 border-b border-[#101b36]/15 pb-2.5">
-            <h2 className="text-base font-bold" style={{ color: NAVY }}>
-              Week Filters
-            </h2>
-            <button
-              type="button"
-              onClick={() => {
-                setTypeFilter("All");
-                setSearchQuery("");
-                setMinCapacity(0);
-                setSortOrder("desc");
-                setSelectedSlug(defaultSlug);
-              }}
-              className="text-xs font-semibold underline underline-offset-2"
-              style={{ color: MAROON }}
-            >
-              Reset
-            </button>
-          </div>
+          <span>{kpis.selloutCount} near-sellout rooms (98%+ cap)</span>
+          <span>·</span>
+          <button
+            type="button"
+            onClick={() => {
+              setTypeFilter("All");
+              setSearchQuery("");
+              setMinCapacity(0);
+              setSelectedSlug(defaultSlug);
+            }}
+            className="underline underline-offset-2"
+          >
+            Jump to #1 grosser
+          </button>
+        </div>
+      </div>
 
-          <div className="mt-3.5 space-y-3 text-sm">
-            <div>
-              <label className="block text-xs font-bold" style={{ color: NAVY }}>
-                Reporting Week
-              </label>
-              <select
-                value={snapshot.weekEnding}
-                onChange={(e) => setSelectedWeek(e.target.value)}
-                className="mt-1 w-full border border-[#101b36]/25 bg-white px-2.5 py-1.5 text-xs font-medium text-[#101b36]"
+      <div className="relative grid gap-6 xl:grid-cols-12 items-start">
+        {/* COLUMN 1: Filters + Weekly Briefing + Optional Spotlight */}
+        <aside className="min-w-0 space-y-4 xl:col-span-3">
+          <section
+            className="border border-[#101b36]/20 border-t-4 p-4"
+            style={{ borderTopColor: NAVY, backgroundColor: SURFACE_BLUE }}
+          >
+            <div className="flex items-center justify-between gap-2 border-b border-[#101b36]/15 pb-2.5">
+              <h2 className="text-base font-bold" style={{ color: NAVY }}>
+                Week Filters
+              </h2>
+              <button
+                type="button"
+                onClick={() => {
+                  setTypeFilter("All");
+                  setSearchQuery("");
+                  setMinCapacity(0);
+                  setSortOrder("desc");
+                  setSelectedSlug(defaultSlug);
+                }}
+                className="text-xs font-bold underline underline-offset-2"
+                style={{ color: MAROON }}
               >
-                {snapshots.map((s) => (
-                  <option key={s.weekEnding} value={s.weekEnding}>
-                    {s.weekEnding} (Wk #{s.weekNumber})
-                  </option>
-                ))}
-              </select>
+                Reset
+              </button>
             </div>
 
-            <div>
-              <label className="block text-xs font-bold" style={{ color: NAVY }}>
-                Search Show / Theatre
-              </label>
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Hamilton, Imperial..."
-                className="mt-1 w-full border border-[#101b36]/25 bg-white px-2.5 py-1.5 text-xs text-[#101b36] placeholder:text-slate-400"
-              />
-            </div>
+            <div className="mt-3.5 space-y-3 text-sm">
+              <div>
+                <label className="block text-xs font-bold" style={{ color: NAVY }}>
+                  Reporting Week
+                </label>
+                <select
+                  value={snapshot.weekEnding}
+                  onChange={(e) => setSelectedWeek(e.target.value)}
+                  className="mt-1 w-full border border-[#101b36]/25 bg-white px-2.5 py-1.5 text-sm font-medium text-[#101b36]"
+                >
+                  {snapshots.map((s) => (
+                    <option key={s.weekEnding} value={s.weekEnding}>
+                      {s.weekEnding} (Wk #{s.weekNumber})
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-            <div>
+              <div>
+                <label className="block text-xs font-bold" style={{ color: NAVY }}>
+                  Search Show / Theatre
+                </label>
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Hamilton, Imperial..."
+                  className="mt-1 w-full border border-[#101b36]/25 bg-white px-2.5 py-1.5 text-sm text-[#101b36] placeholder:text-slate-400"
+                />
+              </div>
+
               <div className="grid grid-cols-2 gap-1.5">
                 {availableTypes.map((t) => {
                   const active = typeFilter === t;
@@ -470,7 +520,7 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
                       key={t}
                       type="button"
                       onClick={() => setTypeFilter(t)}
-                      className="border px-2 py-1 text-xs font-semibold transition"
+                      className="border px-2 py-1.5 text-xs font-bold transition"
                       style={{
                         borderColor: active ? NAVY : "rgba(16, 27, 54, 0.22)",
                         backgroundColor: active ? NAVY : "#ffffff",
@@ -482,449 +532,467 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
                   );
                 })}
               </div>
-            </div>
 
-            <div>
-              <div className="flex items-center justify-between text-xs">
-                <label htmlFor="cap-slider" className="font-bold" style={{ color: NAVY }}>
-                  Min. Capacity
-                </label>
-                <span className="font-bold tabular-nums" style={{ color: MAROON }}>
-                  {minCapacity}%+
-                </span>
-              </div>
-              <input
-                id="cap-slider"
-                type="range"
-                min={0}
-                max={100}
-                step={5}
-                value={minCapacity}
-                onChange={(e) => setMinCapacity(Number(e.target.value))}
-                className="mt-1 w-full accent-[#6e2336]"
-              />
-            </div>
-
-            <div className="flex items-center justify-between border-t border-[#101b36]/15 pt-2.5 text-xs">
-              <span className="text-slate-600">Rankings</span>
-              <button
-                type="button"
-                onClick={() => setSortOrder((o) => (o === "desc" ? "asc" : "desc"))}
-                className="border border-[#6e2336]/40 bg-white px-2 py-1 font-semibold"
-                style={{ color: MAROON }}
-              >
-                {sortOrder === "desc" ? "High → Low" : "Low → High"}
-              </button>
-            </div>
-          </div>
-        </section>
-
-        <section className="border border-[#101b36]/20 bg-white p-4">
-          <h2
-            className="border-l-4 pl-2.5 text-sm font-bold"
-            style={{ borderColor: MAROON, color: NAVY }}
-          >
-            This Week on Broadway
-          </h2>
-          <ul className="mt-3 space-y-2.5">
-            {picks.blotter.map((entry) => (
-              <li
-                key={entry.id}
-                className="border-t border-[#101b36]/15 pt-2.5 first:border-t-0 first:pt-0"
-              >
-                <div className="flex items-baseline justify-between gap-2 text-[11px]">
-                  <span className="font-bold" style={{ color: MAROON }}>
-                    {entry.tag}
+              <div>
+                <div className="flex items-center justify-between text-xs">
+                  <label htmlFor="cap-slider" className="font-bold" style={{ color: NAVY }}>
+                    Min. Capacity
+                  </label>
+                  <span className="font-bold tabular-nums" style={{ color: MAROON }}>
+                    {minCapacity}%+
                   </span>
-                  <span className="tabular-nums text-slate-500">{entry.date}</span>
                 </div>
-                <p className="mt-0.5 text-xs leading-relaxed text-slate-700">{entry.text}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="border border-[#101b36]/20 bg-white p-4">
-          <button
-            type="button"
-            onClick={() => setSpotlightOpen((v) => !v)}
-            className="flex w-full items-center justify-between gap-2 text-left"
-          >
-            <span
-              className="border-l-4 pl-2.5 text-sm font-bold"
-              style={{ borderColor: SLATE_BLUE, color: NAVY }}
-            >
-              Show Spotlight (Optional)
-            </span>
-            <span className="text-xs font-semibold" style={{ color: MAROON }}>
-              {spotlightOpen ? "Hide" : "Inspect"}
-            </span>
-          </button>
-
-          {spotlightOpen && activeShow && (
-            <div className="mt-3 space-y-3 border-t border-[#101b36]/15 pt-3">
-              <select
-                aria-label="Choose production to inspect"
-                value={activeShow.slug}
-                onChange={(e) => setSelectedSlug(e.target.value)}
-                className="w-full border border-[#101b36]/25 bg-[#fcf9fa] px-2.5 py-1.5 text-xs font-medium text-[#101b36]"
-              >
-                {showsByGross.map((s) => (
-                  <option key={s.slug} value={s.slug}>
-                    {s.show} — {formatMoney(s.gross)}
-                  </option>
-                ))}
-              </select>
-
-              <div
-                className="flex items-center gap-3 border border-[#101b36]/15 p-2.5"
-                style={{ backgroundColor: MAROON_SOFT }}
-              >
-                <PlaybillArt show={activeShow} size="md" />
-                <div className="min-w-0">
-                  <h3 className="truncate text-sm font-bold" style={{ color: NAVY }}>
-                    {activeShow.show}
-                  </h3>
-                  <p className="truncate text-xs text-slate-600">
-                    {activeShow.theatre} · {activeShow.type}
-                  </p>
-                  {activePick?.reviewTag && (
-                    <span
-                      className="mt-1 inline-block border px-1.5 py-0.5 text-[10px] font-semibold"
-                      style={{ borderColor: MAROON, color: MAROON, backgroundColor: "#fff" }}
-                    >
-                      {activePick.reviewTag}
-                    </span>
-                  )}
-                </div>
+                <input
+                  id="cap-slider"
+                  type="range"
+                  min={0}
+                  max={100}
+                  step={5}
+                  value={minCapacity}
+                  onChange={(e) => setMinCapacity(Number(e.target.value))}
+                  className="mt-1 w-full accent-[#6e2336]"
+                />
               </div>
 
-              <dl className="grid grid-cols-2 gap-2 text-xs">
-                <div className="border border-[#101b36]/12 p-2" style={{ backgroundColor: SURFACE_BLUE }}>
-                  <dt className="text-slate-500">Gross</dt>
-                  <dd className="font-bold tabular-nums" style={{ color: NAVY }}>
-                    {formatMoney(activeShow.gross)}
-                  </dd>
-                </div>
-                <div className="border border-[#101b36]/12 p-2" style={{ backgroundColor: SURFACE_BLUE }}>
-                  <dt className="text-slate-500">Avg. Ticket</dt>
-                  <dd className="font-bold tabular-nums" style={{ color: NAVY }}>
-                    {formatMoney(activeShow.avgTicket)}
-                  </dd>
-                </div>
-                <div className="border border-[#101b36]/12 p-2" style={{ backgroundColor: SURFACE_BLUE }}>
-                  <dt className="text-slate-500">Attendance</dt>
-                  <dd className="font-bold tabular-nums" style={{ color: NAVY }}>
-                    {activeShow.attendance.toLocaleString()}
-                  </dd>
-                </div>
-                <div className="border border-[#101b36]/12 p-2" style={{ backgroundColor: MAROON_SOFT }}>
-                  <dt className="text-slate-500">Capacity</dt>
-                  <dd className="font-bold tabular-nums" style={{ color: MAROON }}>
-                    {activeShow.capacityPct}%
-                  </dd>
-                </div>
-              </dl>
-
-              {activePrevShow && (
-                <p className="text-xs tabular-nums text-slate-600">
-                  vs. {prevSnapshot?.weekEnding}:{" "}
-                  {formatPctDelta(activeShow.gross, activePrevShow.gross) ?? "flat"} gross
-                </p>
-              )}
-              {activePick?.note && (
-                <p className="text-xs leading-relaxed text-slate-700">{activePick.note}</p>
-              )}
+              <div className="flex items-center justify-between border-t border-[#101b36]/15 pt-2.5 text-xs">
+                <span className="font-medium text-slate-600">Rankings</span>
+                <button
+                  type="button"
+                  onClick={() => setSortOrder((o) => (o === "desc" ? "asc" : "desc"))}
+                  className="border border-[#6e2336]/40 bg-white px-2.5 py-1 font-bold"
+                  style={{ color: MAROON }}
+                >
+                  {sortOrder === "desc" ? "High → Low" : "Low → High"}
+                </button>
+              </div>
             </div>
-          )}
-        </section>
-      </aside>
+          </section>
 
-      {/* COLUMN 2 (6 cols): KPIs + High/Low Extremes + Scatter */}
-      <div className="min-w-0 space-y-5 xl:col-span-6">
-        <section aria-label="Key performance indicators" className="space-y-3">
-          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#101b36]/20 pb-2">
-            <p className="text-sm font-medium text-slate-700">
-              <strong className="font-bold" style={{ color: MAROON }}>
-                {filteredShows.length}
-              </strong>{" "}
-              of {snapshot.shows.length} shows · Wk ending{" "}
-              <strong className="font-bold" style={{ color: NAVY }}>
-                {snapshot.weekEnding}
-              </strong>
-            </p>
-            <span className="text-xs text-slate-500">
-              {kpis.hasPrev ? `PoP: ${prevSnapshot?.weekEnding}` : "Add prior snapshot for PoP"}
-            </span>
-          </div>
+          <section className="border border-[#101b36]/20 bg-white p-4">
+            <h2
+              className="border-l-4 pl-2.5 text-base font-bold"
+              style={{ borderColor: MAROON, color: NAVY }}
+            >
+              This Week on Broadway
+            </h2>
+            <ul className="mt-3 space-y-2.5">
+              {picks.blotter.map((entry) => (
+                <li
+                  key={entry.id}
+                  className="border-t border-[#101b36]/15 pt-2.5 first:border-t-0 first:pt-0"
+                >
+                  <div className="flex items-baseline justify-between gap-2 text-xs">
+                    <span className="font-bold" style={{ color: MAROON }}>
+                      {entry.tag}
+                    </span>
+                    <span className="tabular-nums text-slate-500">{entry.date}</span>
+                  </div>
+                  <p className="mt-0.5 text-sm leading-snug text-slate-700">{entry.text}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
 
-          <div className="grid gap-3 sm:grid-cols-2">
-            <KpiCard
-              title="Total Box Office Gross"
-              subtitle="Sum of weekly ticket revenue"
-              value={formatMoney(kpis.totalGross)}
-              delta={kpis.grossDelta}
-              accent={NAVY}
-            />
-            <KpiCard
-              title="Total Paid Attendance"
-              subtitle="Seats filled across active runs"
-              value={kpis.totalAttendance.toLocaleString()}
-              delta={kpis.attendanceDelta}
-              accent={SLATE_BLUE}
-            />
-            <KpiCard
-              title="Mean Seat Utilization"
-              subtitle="Unweighted % of capacity"
-              value={`${kpis.avgCapacity.toFixed(1)}%`}
-              delta={kpis.capacityDelta}
-              accent={MAROON}
-            />
-            <KpiCard
-              title="Implied Avg. Ticket"
-              subtitle="Gross divided by attendance"
-              value={formatMoney(kpis.avgTicket)}
-              delta={kpis.ticketDelta}
-              accent={NAVY}
-            />
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            <ExtremeCard
-              metric="Gross High / Low"
-              highShow={extremes.grossHigh}
-              lowShow={extremes.grossLow}
-              formatVal={(s) => formatMoney(s.gross)}
-              onSelect={(slug) => handleSelectShow(slug, true)}
-            />
-            <ExtremeCard
-              metric="Attendance High / Low"
-              highShow={extremes.attHigh}
-              lowShow={extremes.attLow}
-              formatVal={(s) => s.attendance.toLocaleString()}
-              onSelect={(slug) => handleSelectShow(slug, true)}
-            />
-            <ExtremeCard
-              metric="Capacity High / Low"
-              highShow={extremes.capHigh}
-              lowShow={extremes.capLow}
-              formatVal={(s) => `${s.capacityPct}%`}
-              onSelect={(slug) => handleSelectShow(slug, true)}
-            />
-            <ExtremeCard
-              metric="Avg. Ticket High / Low"
-              highShow={extremes.priceHigh}
-              lowShow={extremes.priceLow}
-              formatVal={(s) => formatMoney(s.avgTicket)}
-              onSelect={(slug) => handleSelectShow(slug, true)}
-            />
-          </div>
-        </section>
-
-        <section
-          className="border border-[#101b36]/20 border-t-4 bg-white p-4"
-          style={{ borderTopColor: MAROON }}
-        >
-          <div className="flex flex-wrap items-start justify-between gap-2">
-            <div>
-              <h2 className="text-base font-bold" style={{ color: NAVY }}>
-                Demand vs. Pricing Power
-              </h2>
-              <p className="text-xs text-slate-600">
-                Bubble area = gross; dashed line = median ticket ({formatMoney(medianTicket)}). Click a dot to inspect.
-              </p>
-            </div>
+          <section className="border border-[#101b36]/20 bg-white p-4">
             <button
               type="button"
-              onClick={() => setShowAllScatterLabels((v) => !v)}
-              className="border px-2.5 py-1 text-xs font-semibold whitespace-nowrap"
-              style={{
-                borderColor: "rgba(16, 27, 54, 0.25)",
-                backgroundColor: SURFACE_BLUE,
-                color: NAVY,
-              }}
+              onClick={() => setSpotlightOpen((v) => !v)}
+              className="flex w-full items-center justify-between gap-2 text-left"
             >
-              {showAllScatterLabels ? "Top labels" : "All labels"}
+              <span
+                className="border-l-4 pl-2.5 text-base font-bold"
+                style={{ borderColor: SLATE_BLUE, color: NAVY }}
+              >
+                Show Spotlight
+              </span>
+              <span className="text-xs font-bold" style={{ color: MAROON }}>
+                {spotlightOpen ? "Hide" : "Inspect"}
+              </span>
             </button>
-          </div>
 
-          <div className="mt-2.5 overflow-x-auto">
-            <svg
-              viewBox={`0 0 ${scatter.width} ${scatter.height}`}
-              className="h-auto w-full min-w-[520px] select-none"
-              role="img"
-              aria-label="Scatter plot comparing attendance and average ticket price"
-              onMouseLeave={() => setHovered(null)}
-            >
-              <line
-                x1={scatter.padL}
-                y1={scatter.medianY}
-                x2={scatter.width - scatter.padR}
-                y2={scatter.medianY}
-                stroke={MAROON}
-                strokeOpacity={0.5}
-                strokeDasharray="5 4"
-              />
-              <line
-                x1={scatter.padL}
-                y1={scatter.height - scatter.padB}
-                x2={scatter.width - scatter.padR}
-                y2={scatter.height - scatter.padB}
-                stroke={NAVY}
-                strokeOpacity={0.5}
-              />
-              <line
-                x1={scatter.padL}
-                y1={scatter.padT}
-                x2={scatter.padL}
-                y2={scatter.height - scatter.padB}
-                stroke={NAVY}
-                strokeOpacity={0.5}
-              />
+            {spotlightOpen && activeShow && (
+              <div className="mt-3 space-y-3 border-t border-[#101b36]/15 pt-3">
+                <div className="flex flex-wrap gap-1.5">
+                  {quickPicks.map((qp) => (
+                    <button
+                      key={qp.slug}
+                      type="button"
+                      onClick={() => setSelectedSlug(qp.slug)}
+                      className="border px-2 py-0.5 text-xs font-bold"
+                      style={{
+                        borderColor: activeShow.slug === qp.slug ? MAROON : "rgba(16,27,54,0.2)",
+                        backgroundColor: activeShow.slug === qp.slug ? MAROON_SOFT : "#fff",
+                        color: activeShow.slug === qp.slug ? MAROON : NAVY,
+                      }}
+                    >
+                      {qp.show}
+                    </button>
+                  ))}
+                </div>
 
-              <text x={scatter.padL} y={scatter.height - 10} className="fill-slate-600 text-[11px] tabular-nums">
-                {scatter.minAtt.toLocaleString()} att
-              </text>
-              <text
-                x={(scatter.padL + scatter.width - scatter.padR) / 2}
-                y={scatter.height - 10}
-                textAnchor="middle"
-                className="text-[11px] font-semibold"
-                fill={NAVY}
-              >
-                Weekly Attendance →
-              </text>
-              <text
-                x={scatter.width - scatter.padR}
-                y={scatter.height - 10}
-                textAnchor="end"
-                className="fill-slate-600 text-[11px] tabular-nums"
-              >
-                {scatter.maxAtt.toLocaleString()} att
-              </text>
+                <select
+                  aria-label="Choose production to inspect"
+                  value={activeShow.slug}
+                  onChange={(e) => setSelectedSlug(e.target.value)}
+                  className="w-full border border-[#101b36]/25 bg-[#fcf9fa] px-2.5 py-1.5 text-sm font-medium text-[#101b36]"
+                >
+                  {showsByGross.map((s) => (
+                    <option key={s.slug} value={s.slug}>
+                      {s.show} — {formatMoney(s.gross)}
+                    </option>
+                  ))}
+                </select>
 
-              <text x={scatter.padL - 8} y={scatter.padT + 8} textAnchor="end" className="fill-slate-600 text-[11px] tabular-nums">
-                {formatMoney(scatter.maxPrice)}
-              </text>
-              <text
-                x={scatter.padL - 8}
-                y={scatter.height - scatter.padB}
-                textAnchor="end"
-                className="fill-slate-600 text-[11px] tabular-nums"
-              >
-                {formatMoney(scatter.minPrice)}
-              </text>
-
-              {scatter.points.map(({ show, x, y }) => {
-                const isSelected = spotlightOpen && show.slug === activeShow?.slug;
-                const isHovered = show.slug === hovered?.show.slug;
-                const radius = 3.8 + Math.sqrt(show.gross / scatter.maxGross) * 5.8;
-                const label = scatter.labelMap.get(show.slug);
-
-                return (
-                  <g
-                    key={show.slug}
-                    className="cursor-pointer"
-                    onMouseEnter={(e) =>
-                      setHovered({ show, clientX: e.clientX, clientY: e.clientY })
-                    }
-                    onMouseMove={(e) =>
-                      setHovered({ show, clientX: e.clientX, clientY: e.clientY })
-                    }
-                    onClick={() => handleSelectShow(show.slug, true)}
-                  >
-                    <circle
-                      cx={x}
-                      cy={y}
-                      r={isHovered || isSelected ? radius + 2 : radius}
-                      fill={isHovered || isSelected ? MAROON : SURFACE_BLUE}
-                      stroke={isHovered || isSelected ? NAVY : SLATE_BLUE}
-                      strokeWidth={isHovered || isSelected ? 2 : 1.4}
-                    />
-                    {label && (
-                      <text
-                        x={label.x}
-                        y={label.y}
-                        textAnchor={label.anchor}
-                        className="text-[11px] tabular-nums"
-                        fill={isHovered || isSelected ? MAROON : "#1e293b"}
-                        fontWeight={isHovered || isSelected ? 700 : 500}
+                <div
+                  className="flex items-center gap-3 border border-[#101b36]/15 p-2.5"
+                  style={{ backgroundColor: MAROON_SOFT }}
+                >
+                  <PlaybillArt show={activeShow} size="md" />
+                  <div className="min-w-0">
+                    <h3 className="truncate text-sm font-bold" style={{ color: NAVY }}>
+                      {activeShow.show}
+                    </h3>
+                    <p className="truncate text-xs text-slate-600">
+                      {activeShow.theatre} · {activeShow.type}
+                    </p>
+                    {activePick?.reviewTag && (
+                      <span
+                        className="mt-1 inline-block border px-1.5 py-0.5 text-[11px] font-bold"
+                        style={{ borderColor: MAROON, color: MAROON, backgroundColor: "#fff" }}
                       >
-                        {show.show.length > 22 ? `${show.show.slice(0, 21)}…` : show.show}
-                      </text>
+                        {activePick.reviewTag}
+                      </span>
                     )}
-                  </g>
-                );
-              })}
-            </svg>
-          </div>
-        </section>
-      </div>
+                  </div>
+                </div>
 
-      {/* COLUMN 3 (3 cols): Stacked Attendance & Ticket Price Rankings */}
-      <div className="min-w-0 space-y-5 xl:col-span-3">
-        <RankingTable
-          title="Attendance Ranking"
-          subtitle="Click a row to inspect."
-          rows={attendanceRanked}
-          selectedSlug={spotlightOpen ? activeShow?.slug ?? null : null}
-          onSelect={(slug) => handleSelectShow(slug, true)}
-          valueText={(s) => s.attendance.toLocaleString()}
-          metaText={(s) => `${s.capacityPct}% cap`}
-          barRatio={(s) => s.attendance / maxAttendanceMetric}
-          barColor={SLATE_BLUE}
-        />
-        <RankingTable
-          title="Avg. Ticket Price"
-          subtitle="Yield per attendee."
-          rows={priceRanked}
-          selectedSlug={spotlightOpen ? activeShow?.slug ?? null : null}
-          onSelect={(slug) => handleSelectShow(slug, true)}
-          valueText={(s) => formatMoney(s.avgTicket)}
-          metaText={(s) => `Gross ${formatMoney(s.gross)}`}
-          barRatio={(s) => s.avgTicket / maxPriceMetric}
-          barColor={MAROON}
-        />
-        {filteredShows.length > 6 && (
-          <button
-            type="button"
-            onClick={() => setShowAllRows((v) => !v)}
-            className="w-full border border-[#6e2336]/40 bg-white py-2 text-xs font-semibold"
-            style={{ color: MAROON }}
+                <dl className="grid grid-cols-2 gap-2 text-xs">
+                  <div className="border border-[#101b36]/12 p-2" style={{ backgroundColor: SURFACE_BLUE }}>
+                    <dt className="text-slate-500">Gross</dt>
+                    <dd className="text-sm font-bold tabular-nums" style={{ color: NAVY }}>
+                      {formatMoney(activeShow.gross)}
+                    </dd>
+                  </div>
+                  <div className="border border-[#101b36]/12 p-2" style={{ backgroundColor: SURFACE_BLUE }}>
+                    <dt className="text-slate-500">Avg. Ticket</dt>
+                    <dd className="text-sm font-bold tabular-nums" style={{ color: NAVY }}>
+                      {formatMoney(activeShow.avgTicket)}
+                    </dd>
+                  </div>
+                  <div className="border border-[#101b36]/12 p-2" style={{ backgroundColor: SURFACE_BLUE }}>
+                    <dt className="text-slate-500">Attendance</dt>
+                    <dd className="text-sm font-bold tabular-nums" style={{ color: NAVY }}>
+                      {activeShow.attendance.toLocaleString()}
+                    </dd>
+                  </div>
+                  <div className="border border-[#101b36]/12 p-2" style={{ backgroundColor: MAROON_SOFT }}>
+                    <dt className="text-slate-500">Capacity</dt>
+                    <dd className="text-sm font-bold tabular-nums" style={{ color: MAROON }}>
+                      {activeShow.capacityPct}%
+                    </dd>
+                  </div>
+                </dl>
+
+                {activePrevShow && (
+                  <p className="text-xs font-medium tabular-nums text-slate-600">
+                    vs. {prevSnapshot?.weekEnding}:{" "}
+                    {formatPctDelta(activeShow.gross, activePrevShow.gross) ?? "flat"} gross
+                  </p>
+                )}
+                {activePick?.note && (
+                  <p className="text-sm leading-snug text-slate-700">{activePick.note}</p>
+                )}
+              </div>
+            )}
+          </section>
+        </aside>
+
+        {/* COLUMN 2: KPIs + High/Low Extremes + Scatter */}
+        <div className="min-w-0 space-y-5 xl:col-span-6">
+          <section aria-label="Key performance indicators" className="space-y-3">
+            <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#101b36]/20 pb-2">
+              <p className="text-sm font-semibold text-slate-700">
+                <strong className="font-black" style={{ color: MAROON }}>
+                  {filteredShows.length}
+                </strong>{" "}
+                of {snapshot.shows.length} shows · Wk ending{" "}
+                <strong className="font-black" style={{ color: NAVY }}>
+                  {snapshot.weekEnding}
+                </strong>
+              </p>
+              <span className="text-xs font-medium text-slate-500">
+                {kpis.hasPrev ? `PoP: ${prevSnapshot?.weekEnding}` : "Add prior snapshot for PoP"}
+              </span>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <KpiCard
+                title="Total Box Office Gross"
+                subtitle="Sum of weekly ticket revenue"
+                value={formatMoney(kpis.totalGross)}
+                delta={kpis.grossDelta}
+                accent={NAVY}
+              />
+              <KpiCard
+                title="Total Paid Attendance"
+                subtitle="Seats filled across active runs"
+                value={kpis.totalAttendance.toLocaleString()}
+                delta={kpis.attendanceDelta}
+                accent={SLATE_BLUE}
+              />
+              <KpiCard
+                title="Mean Seat Utilization"
+                subtitle="Unweighted % of capacity"
+                value={`${kpis.avgCapacity.toFixed(1)}%`}
+                delta={kpis.capacityDelta}
+                accent={MAROON}
+              />
+              <KpiCard
+                title="Implied Avg. Ticket"
+                subtitle="Gross divided by attendance"
+                value={formatMoney(kpis.avgTicket)}
+                delta={kpis.ticketDelta}
+                accent={NAVY}
+              />
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <ExtremeCard
+                metric="Gross High / Low"
+                highShow={extremes.grossHigh}
+                lowShow={extremes.grossLow}
+                formatVal={(s) => formatMoney(s.gross)}
+                onSelect={(slug) => handleSelectShow(slug, true)}
+              />
+              <ExtremeCard
+                metric="Attendance High / Low"
+                highShow={extremes.attHigh}
+                lowShow={extremes.attLow}
+                formatVal={(s) => s.attendance.toLocaleString()}
+                onSelect={(slug) => handleSelectShow(slug, true)}
+              />
+              <ExtremeCard
+                metric="Capacity High / Low"
+                highShow={extremes.capHigh}
+                lowShow={extremes.capLow}
+                formatVal={(s) => `${s.capacityPct}%`}
+                onSelect={(slug) => handleSelectShow(slug, true)}
+              />
+              <ExtremeCard
+                metric="Avg. Ticket High / Low"
+                highShow={extremes.priceHigh}
+                lowShow={extremes.priceLow}
+                formatVal={(s) => formatMoney(s.avgTicket)}
+                onSelect={(slug) => handleSelectShow(slug, true)}
+              />
+            </div>
+          </section>
+
+          <section
+            className="border border-[#101b36]/20 border-t-4 bg-white p-4"
+            style={{ borderTopColor: MAROON }}
           >
-            {showAllRows ? "Collapse to Top 6" : `Show all ${filteredShows.length}`}
-          </button>
-        )}
-      </div>
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h2 className="text-lg font-bold" style={{ color: NAVY }}>
+                  Demand vs. Pricing Power
+                </h2>
+                <p className="text-sm text-slate-600">
+                  Bubble area = gross; dashed line = median ticket ({formatMoney(medianTicket)}). Click a dot to inspect.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowAllScatterLabels((v) => !v)}
+                className="border px-3 py-1.5 text-xs font-bold whitespace-nowrap"
+                style={{
+                  borderColor: "rgba(16, 27, 54, 0.25)",
+                  backgroundColor: SURFACE_BLUE,
+                  color: NAVY,
+                }}
+              >
+                {showAllScatterLabels ? "Top labels" : "All labels"}
+              </button>
+            </div>
 
-      {hovered && (
-        <div
-          className="pointer-events-none fixed z-50 w-72 border bg-white p-3.5 text-sm shadow-lg"
-          style={{
-            borderColor: NAVY,
-            left: Math.min(window.innerWidth - 304, hovered.clientX + 16),
-            top: Math.min(window.innerHeight - 150, hovered.clientY + 16),
-          }}
-        >
-          <div className="flex items-start gap-3">
-            <PlaybillArt show={hovered.show} size="sm" />
-            <div className="min-w-0">
-              <p className="truncate font-bold leading-snug" style={{ color: MAROON }}>
-                {hovered.show.show}
-              </p>
-              <p className="truncate text-xs text-slate-500">
-                {hovered.show.theatre} · {hovered.show.type}
-              </p>
+            <div className="mt-2.5 overflow-x-auto">
+              <svg
+                viewBox={`0 0 ${scatter.width} ${scatter.height}`}
+                className="h-auto w-full min-w-[520px] select-none"
+                role="img"
+                aria-label="Scatter plot comparing attendance and average ticket price"
+                onMouseLeave={() => setHovered(null)}
+              >
+                <line
+                  x1={scatter.padL}
+                  y1={scatter.medianY}
+                  x2={scatter.width - scatter.padR}
+                  y2={scatter.medianY}
+                  stroke={MAROON}
+                  strokeOpacity={0.5}
+                  strokeDasharray="5 4"
+                />
+                <line
+                  x1={scatter.padL}
+                  y1={scatter.height - scatter.padB}
+                  x2={scatter.width - scatter.padR}
+                  y2={scatter.height - scatter.padB}
+                  stroke={NAVY}
+                  strokeOpacity={0.5}
+                />
+                <line
+                  x1={scatter.padL}
+                  y1={scatter.padT}
+                  x2={scatter.padL}
+                  y2={scatter.height - scatter.padB}
+                  stroke={NAVY}
+                  strokeOpacity={0.5}
+                />
+
+                <text x={scatter.padL} y={scatter.height - 10} className="fill-slate-600 text-xs tabular-nums">
+                  {scatter.minAtt.toLocaleString()} att
+                </text>
+                <text
+                  x={(scatter.padL + scatter.width - scatter.padR) / 2}
+                  y={scatter.height - 10}
+                  textAnchor="middle"
+                  className="text-xs font-bold"
+                  fill={NAVY}
+                >
+                  Weekly Attendance →
+                </text>
+                <text
+                  x={scatter.width - scatter.padR}
+                  y={scatter.height - 10}
+                  textAnchor="end"
+                  className="fill-slate-600 text-xs tabular-nums"
+                >
+                  {scatter.maxAtt.toLocaleString()} att
+                </text>
+
+                <text x={scatter.padL - 8} y={scatter.padT + 8} textAnchor="end" className="fill-slate-600 text-xs tabular-nums">
+                  {formatMoney(scatter.maxPrice)}
+                </text>
+                <text
+                  x={scatter.padL - 8}
+                  y={scatter.height - scatter.padB}
+                  textAnchor="end"
+                  className="fill-slate-600 text-xs tabular-nums"
+                >
+                  {formatMoney(scatter.minPrice)}
+                </text>
+
+                {scatter.points.map(({ show, x, y }) => {
+                  const isSelected = spotlightOpen && show.slug === activeShow?.slug;
+                  const isHovered = show.slug === hovered?.show.slug;
+                  const radius = 3.8 + Math.sqrt(show.gross / scatter.maxGross) * 5.8;
+                  const label = scatter.labelMap.get(show.slug);
+
+                  return (
+                    <g
+                      key={show.slug}
+                      className="cursor-pointer"
+                      onMouseEnter={(e) =>
+                        setHovered({ show, clientX: e.clientX, clientY: e.clientY })
+                      }
+                      onMouseMove={(e) =>
+                        setHovered({ show, clientX: e.clientX, clientY: e.clientY })
+                      }
+                      onClick={() => handleSelectShow(show.slug, true)}
+                    >
+                      <circle
+                        cx={x}
+                        cy={y}
+                        r={isHovered || isSelected ? radius + 2 : radius}
+                        fill={isHovered || isSelected ? MAROON : SURFACE_BLUE}
+                        stroke={isHovered || isSelected ? NAVY : SLATE_BLUE}
+                        strokeWidth={isHovered || isSelected ? 2 : 1.4}
+                      />
+                      {label && (
+                        <text
+                          x={label.x}
+                          y={label.y}
+                          textAnchor={label.anchor}
+                          className="text-xs tabular-nums"
+                          fill={isHovered || isSelected ? MAROON : "#1e293b"}
+                          fontWeight={isHovered || isSelected ? 700 : 500}
+                        >
+                          {show.show.length > 22 ? `${show.show.slice(0, 21)}…` : show.show}
+                        </text>
+                      )}
+                    </g>
+                  );
+                })}
+              </svg>
+            </div>
+          </section>
+        </div>
+
+        {/* COLUMN 3: Stacked Rankings */}
+        <div className="min-w-0 space-y-5 xl:col-span-3">
+          <RankingTable
+            title="Attendance Ranking"
+            subtitle="Click a row to inspect."
+            rows={attendanceRanked}
+            selectedSlug={spotlightOpen ? activeShow?.slug ?? null : null}
+            onSelect={(slug) => handleSelectShow(slug, true)}
+            valueText={(s) => s.attendance.toLocaleString()}
+            metaText={(s) => `${s.capacityPct}% cap`}
+            barRatio={(s) => s.attendance / maxAttendanceMetric}
+            barColor={SLATE_BLUE}
+          />
+          <RankingTable
+            title="Avg. Ticket Price"
+            subtitle="Yield per attendee."
+            rows={priceRanked}
+            selectedSlug={spotlightOpen ? activeShow?.slug ?? null : null}
+            onSelect={(slug) => handleSelectShow(slug, true)}
+            valueText={(s) => formatMoney(s.avgTicket)}
+            metaText={(s) => `Gross ${formatMoney(s.gross)}`}
+            barRatio={(s) => s.avgTicket / maxPriceMetric}
+            barColor={MAROON}
+          />
+          {filteredShows.length > 6 && (
+            <button
+              type="button"
+              onClick={() => setShowAllRows((v) => !v)}
+              className="w-full border border-[#6e2336]/40 bg-white py-2 text-xs font-bold"
+              style={{ color: MAROON }}
+            >
+              {showAllRows ? "Collapse to Top 6" : `Show all ${filteredShows.length}`}
+            </button>
+          )}
+        </div>
+
+        {hovered && (
+          <div
+            className="pointer-events-none fixed z-50 w-72 border bg-white p-3.5 text-sm shadow-lg"
+            style={{
+              borderColor: NAVY,
+              left: Math.min(window.innerWidth - 304, hovered.clientX + 16),
+              top: Math.min(window.innerHeight - 150, hovered.clientY + 16),
+            }}
+          >
+            <div className="flex items-start gap-3">
+              <PlaybillArt show={hovered.show} size="sm" />
+              <div className="min-w-0">
+                <p className="truncate font-bold leading-snug" style={{ color: MAROON }}>
+                  {hovered.show.show}
+                </p>
+                <p className="truncate text-xs text-slate-500">
+                  {hovered.show.theatre} · {hovered.show.type}
+                </p>
+              </div>
+            </div>
+            <div className="mt-2.5 grid grid-cols-2 gap-1.5 border-t border-[#101b36]/15 pt-2.5 text-xs tabular-nums">
+              <span>Gross: {formatMoney(hovered.show.gross)}</span>
+              <span>Avg: {formatMoney(hovered.show.avgTicket)}</span>
+              <span>Att: {hovered.show.attendance.toLocaleString()}</span>
+              <span>Cap: {hovered.show.capacityPct}%</span>
             </div>
           </div>
-          <div className="mt-2.5 grid grid-cols-2 gap-1.5 border-t border-[#101b36]/15 pt-2.5 text-xs tabular-nums">
-            <span>Gross: {formatMoney(hovered.show.gross)}</span>
-            <span>Avg: {formatMoney(hovered.show.avgTicket)}</span>
-            <span>Att: {hovered.show.attendance.toLocaleString()}</span>
-            <span>Cap: {hovered.show.capacityPct}%</span>
-          </div>
-        </div>
-      )}
+        )}
+      </div>
     </div>
   );
 }
@@ -947,16 +1015,16 @@ function KpiCard({
       className="min-w-0 border border-[#101b36]/20 border-t-4 bg-white p-4"
       style={{ borderTopColor: accent }}
     >
-      <p className="text-xs font-bold" style={{ color: accent }}>
+      <p className="text-xs font-bold uppercase tracking-wide" style={{ color: accent }}>
         {title}
       </p>
-      <p className="mt-1.5 text-2xl font-bold tracking-tight tabular-nums" style={{ color: NAVY }}>
+      <p className="mt-1.5 text-2xl sm:text-3xl font-black tracking-tight tabular-nums" style={{ color: NAVY }}>
         {value}
       </p>
-      <p className="mt-1 text-xs font-medium tabular-nums text-slate-700">
+      <p className="mt-1 text-xs font-semibold tabular-nums text-slate-700">
         {delta ?? "No prior snapshot"}
       </p>
-      <p className="mt-0.5 text-[11px] text-slate-500">{subtitle}</p>
+      <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p>
     </div>
   );
 }
@@ -976,10 +1044,10 @@ function ExtremeCard({
 }) {
   return (
     <div
-      className="min-w-0 border border-[#101b36]/15 p-3.5 text-xs"
+      className="min-w-0 border border-[#101b36]/15 p-3.5 text-sm"
       style={{ backgroundColor: SURFACE_BLUE }}
     >
-      <p className="font-bold" style={{ color: NAVY }}>
+      <p className="font-bold text-xs uppercase tracking-wide" style={{ color: NAVY }}>
         {metric}
       </p>
       <div className="mt-2 space-y-1.5">
@@ -1038,7 +1106,7 @@ function RankingTable({
   return (
     <section className="min-w-0 border border-[#101b36]/20 bg-white p-4">
       <h3
-        className="border-l-4 pl-2.5 text-sm font-bold"
+        className="border-l-4 pl-2.5 text-base font-bold"
         style={{ borderColor: barColor, color: NAVY }}
       >
         {title}
@@ -1062,7 +1130,7 @@ function RankingTable({
                 paddingRight: isSelected ? "0.375rem" : undefined,
               }}
             >
-              <div className="flex items-baseline justify-between gap-2 text-xs">
+              <div className="flex items-baseline justify-between gap-2 text-sm">
                 <span className="min-w-0 truncate font-semibold" style={{ color: NAVY }}>
                   <span className="mr-1.5 font-bold tabular-nums" style={{ color: MAROON }}>
                     {idx + 1}.
@@ -1073,7 +1141,7 @@ function RankingTable({
                   {valueText(row)}
                 </span>
               </div>
-              <div className="mt-1 flex items-center justify-between gap-2 text-[11px] text-slate-500">
+              <div className="mt-1 flex items-center justify-between gap-2 text-xs text-slate-500">
                 <span className="min-w-0 truncate">{metaText(row)}</span>
                 <span className="h-1.5 w-14 shrink-0 bg-[#101b36]/10">
                   <span
