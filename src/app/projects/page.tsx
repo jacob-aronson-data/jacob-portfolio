@@ -7,15 +7,44 @@ import { DASHBOARDS, SITE_CONFIG } from "@/data/portfolio";
 export const metadata = {
   title: `Data Projects — ${SITE_CONFIG.name}`,
   description:
-    "Interactive Tableau dashboards, statistical models, and data storytelling projects by Jacob Aronson.",
+    "Interactive web dashboards, Tableau workbooks, and future Sigma Computing data projects by Jacob Aronson.",
 };
+
+interface RepertoireApp {
+  id: string;
+  title: string;
+  platform: "Next.js App" | "Sigma Computing";
+  status: "Live" | "Planned";
+  description: string;
+  href?: string;
+}
+
+const INTERACTIVE_REPERTOIRE: RepertoireApp[] = [
+  {
+    id: "broadway",
+    title: "Broadway Grosses & Capacity Dashboard",
+    platform: "Next.js App",
+    status: "Live",
+    description:
+      "Weekly box office KPIs, PoP deltas, per-show highs and lows, demand-vs-price scatter plot, and optional show spotlight.",
+    href: "/projects/broadway",
+  },
+  {
+    id: "sigma-repertoire",
+    title: "Sigma Computing Data Apps (Repertoire Slot)",
+    platform: "Sigma Computing",
+    status: "Planned",
+    description:
+      "Reserved data-project track for cloud warehouse workbooks, operational KPIs, and live writeback models.",
+  },
+];
 
 export default function ProjectsPage() {
   return (
     <>
       <Navbar />
       <main className="flex-1 w-full bg-[#f2f4fb] text-[#171a3d] pt-10 pb-20 sm:pt-14 sm:pb-24">
-        <div className="w-full px-6 md:px-12 space-y-10">
+        <div className="w-full px-6 md:px-12 space-y-12">
           <div className="space-y-3 border-b-2 border-[#171a3d]/15 pb-8">
             <p className="text-sm font-bold">
               <Link href="/" className="underline text-[#2b3bd6]">
@@ -26,84 +55,99 @@ export default function ProjectsPage() {
               <h1 className="text-[2.75rem] sm:text-[4rem] text-[#171a3d]">
                 Data Projects
               </h1>
-              <div className="flex flex-wrap items-center gap-6">
-                <Link
-                  href="/projects/broadway"
-                  className="text-base font-bold underline text-[#6e2336]"
-                >
-                  Interactive Broadway Dashboard
-                </Link>
-                <a
-                  href={SITE_CONFIG.links.tableau}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-base font-bold underline text-[#2b3bd6]"
-                >
-                  Full Tableau Public profile
-                </a>
-              </div>
+              <a
+                href={SITE_CONFIG.links.tableau}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-base font-bold underline text-[#2b3bd6]"
+              >
+                Full Tableau Public profile
+              </a>
             </div>
-            <p className="text-lg text-[#171a3d]/85 max-w-[58ch]">
-              Interactive dashboards and visual analyses built in Tableau,
-              spanning business KPIs, public polling, sports, and spatial data.
+            <p className="text-lg text-[#171a3d]/85 max-w-[64ch]">
+              Unified repertoire of interactive web dashboards, Tableau Public
+              workbooks, and upcoming Sigma Computing applications.
             </p>
           </div>
 
-          <section className="border-2 border-[#6e2336]/30 border-t-4 border-t-[#6e2336] bg-white p-6 flex flex-wrap items-center justify-between gap-4">
-            <div className="space-y-1 max-w-[60ch]">
-              <p className="text-xs font-bold uppercase tracking-wider text-[#6e2336]">
-                Featured Live App
-              </p>
-              <h2 className="text-[1.5rem] leading-tight text-[#171a3d]">
-                Broadway Grosses &amp; Capacity Dashboard
-              </h2>
-              <p className="text-[1rem] text-[#171a3d]/85">
-                Weekly box office totals, PoP comparisons, per-show highs and
-                lows, demand-vs-price scatter plot, and production rankings.
-              </p>
+          <section className="space-y-4">
+            <h2 className="text-[1.75rem] text-[#171a3d]">
+              Interactive Apps &amp; Warehouse Repertoire
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {INTERACTIVE_REPERTOIRE.map((app) => (
+                <article
+                  key={app.id}
+                  className="border-2 border-[#171a3d]/15 border-t-4 border-t-[#6e2336] bg-white p-6 flex flex-col justify-between gap-4"
+                >
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2 text-xs font-bold uppercase tracking-wider">
+                      <span className="text-[#6e2336]">{app.platform}</span>
+                      <span className="text-[#171a3d]/70">{app.status}</span>
+                    </div>
+                    <h3 className="text-[1.45rem] leading-tight text-[#171a3d]">
+                      {app.title}
+                    </h3>
+                    <p className="text-[1rem] text-[#171a3d]/85">
+                      {app.description}
+                    </p>
+                  </div>
+                  {app.href ? (
+                    <Link
+                      href={app.href}
+                      className="inline-flex w-fit border border-[#171a3d] bg-[#171a3d] px-4 py-2 text-sm font-bold text-white no-underline hover:bg-[#6e2336] hover:border-[#6e2336]"
+                    >
+                      Open Dashboard →
+                    </Link>
+                  ) : (
+                    <span className="text-sm font-semibold text-[#171a3d]/60">
+                      Repertoire slot ready for future Sigma link
+                    </span>
+                  )}
+                </article>
+              ))}
             </div>
-            <Link
-              href="/projects/broadway"
-              className="border border-[#171a3d] bg-[#171a3d] px-4 py-2.5 text-sm font-bold text-white no-underline hover:bg-[#6e2336] hover:border-[#6e2336]"
-            >
-              Open Broadway Dashboard →
-            </Link>
           </section>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-x-10 gap-y-12 items-start">
-            {DASHBOARDS.map((item) => (
-              <article key={item.id} className="space-y-4">
-                <div className="relative aspect-[16/10] w-full overflow-hidden bg-white border-2 border-[#171a3d]/12">
-                  <Image
-                    src={item.imagePath}
-                    alt={item.questionTitle}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 33vw"
-                    className="object-cover object-top"
-                  />
-                </div>
+          <section className="space-y-6">
+            <h2 className="text-[1.75rem] text-[#171a3d]">
+              Tableau Public Workbooks
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-x-10 gap-y-12 items-start">
+              {DASHBOARDS.map((item) => (
+                <article key={item.id} className="space-y-4">
+                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-white border-2 border-[#171a3d]/12">
+                    <Image
+                      src={item.imagePath}
+                      alt={item.questionTitle}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 33vw"
+                      className="object-cover object-top"
+                    />
+                  </div>
 
-                <div className="space-y-2">
-                  <h2 className="text-[1.4rem] leading-tight">
-                    {item.questionTitle}
-                  </h2>
-                  <p className="text-[1rem] text-[#171a3d]/85">
-                    {item.description}
-                  </p>
-                  <p className="pt-0.5">
-                    <a
-                      href={item.tableauUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-bold underline text-[#2b3bd6]"
-                    >
-                      Open on Tableau Public
-                    </a>
-                  </p>
-                </div>
-              </article>
-            ))}
-          </div>
+                  <div className="space-y-2">
+                    <h3 className="text-[1.4rem] leading-tight">
+                      {item.questionTitle}
+                    </h3>
+                    <p className="text-[1rem] text-[#171a3d]/85">
+                      {item.description}
+                    </p>
+                    <p className="pt-0.5">
+                      <a
+                        href={item.tableauUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-bold underline text-[#2b3bd6]"
+                      >
+                        Open on Tableau Public
+                      </a>
+                    </p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
         </div>
       </main>
       <Footer />

@@ -39,16 +39,77 @@ function formatPointDelta(current: number, previous?: number, unit = "") {
   return `${sign}${diff.toFixed(1)}${unit} vs prior wk`;
 }
 
-function getBroadwayArtworkPath(slug: string): string | null {
-  const verifiedArtwork: Record<string, string> = {};
-  return verifiedArtwork[slug] ?? null;
-}
-
 function getMonogram(title: string) {
   const cleaned = title.replace(/^(The|A|An)\s+/i, "").trim();
   const words = cleaned.split(/\s+/).filter(Boolean);
   if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
   return `${words[0][0] ?? ""}${words[1][0] ?? ""}`.toUpperCase();
+}
+
+function PlaybillArt({
+  show,
+  size = "md",
+}: {
+  show: BroadwayShowRow;
+  size?: "sm" | "md";
+}) {
+  const monogram = getMonogram(show.show);
+  const isPlay = show.type === "Play";
+  const accent = isPlay ? SLATE_BLUE : MAROON;
+  const dims = size === "sm" ? "h-10 w-8" : "h-24 w-20";
+
+  return (
+    <div
+      className={`${dims} shrink-0 overflow-hidden border border-[#101b36]/25 bg-white`}
+      aria-hidden="true"
+    >
+      <svg viewBox="0 0 96 120" className="block h-full w-full">
+        <rect x="0" y="0" width="96" height="120" fill="#fcf9fa" />
+        <rect x="0" y="0" width="96" height="22" fill={NAVY} />
+        <rect x="0" y="22" width="96" height="4" fill={accent} />
+        <line x1="10" y1="36" x2="86" y2="36" stroke={NAVY} strokeOpacity="0.2" />
+        <circle
+          cx="48"
+          cy="66"
+          r="22"
+          fill={SURFACE_BLUE}
+          stroke={accent}
+          strokeWidth="2.5"
+        />
+        <text
+          x="48"
+          y="73"
+          textAnchor="middle"
+          fill={NAVY}
+          fontSize="20"
+          fontWeight="900"
+          letterSpacing="1"
+        >
+          {monogram}
+        </text>
+        <rect
+          x="12"
+          y="96"
+          width="72"
+          height="14"
+          fill={MAROON_SOFT}
+          stroke={accent}
+          strokeOpacity="0.35"
+        />
+        <text
+          x="48"
+          y="106"
+          textAnchor="middle"
+          fill={accent}
+          fontSize="8.5"
+          fontWeight="800"
+          letterSpacing="1.2"
+        >
+          {show.type.toUpperCase()}
+        </text>
+      </svg>
+    </div>
+  );
 }
 
 export default function BroadwayDashboard({ snapshots, picks }: Props) {
@@ -61,7 +122,6 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
   const [showAllScatterLabels, setShowAllScatterLabels] = useState(false);
   const [spotlightOpen, setSpotlightOpen] = useState(false);
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
-  const [brokenLogos, setBrokenLogos] = useState<Record<string, boolean>>({});
   const [hovered, setHovered] = useState<{
     show: BroadwayShowRow;
     clientX: number;
@@ -194,23 +254,23 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
     const list = [...filteredShows].sort((a, b) =>
       sortOrder === "desc" ? b.attendance - a.attendance : a.attendance - b.attendance
     );
-    return showAllRows ? list : list.slice(0, 8);
+    return showAllRows ? list : list.slice(0, 6);
   }, [filteredShows, sortOrder, showAllRows]);
 
   const priceRanked = useMemo(() => {
     const list = [...filteredShows].sort((a, b) =>
       sortOrder === "desc" ? b.avgTicket - a.avgTicket : a.avgTicket - b.avgTicket
     );
-    return showAllRows ? list : list.slice(0, 8);
+    return showAllRows ? list : list.slice(0, 6);
   }, [filteredShows, sortOrder, showAllRows]);
 
   const scatter = useMemo(() => {
-    const width = 720;
-    const height = 285;
+    const width = 760;
+    const height = 250;
     const padL = 72;
     const padR = 28;
-    const padT = 22;
-    const padB = 42;
+    const padT = 20;
+    const padB = 38;
 
     const source = filteredShows.length > 0 ? filteredShows : snapshot.shows;
     const attendees = source.map((s) => s.attendance);
@@ -261,8 +321,8 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
       if (!isPinned && placedCount >= maxAutoLabels) continue;
 
       const text = p.show.show.length > 22 ? `${p.show.show.slice(0, 21)}…` : p.show.show;
-      const estW = Math.max(46, text.length * 6.6);
-      const estH = 14;
+      const estW = Math.max(46, text.length * 6.5);
+      const estH = 13;
 
       const candidates = [
         {
@@ -279,9 +339,9 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
         },
         {
           x: p.x + 10,
-          y: p.y + 16,
+          y: p.y + 15,
           anchor: "start" as const,
-          box: { x1: p.x + 10, y1: p.y + 3, x2: p.x + 10 + estW, y2: p.y + 18 },
+          box: { x1: p.x + 10, y1: p.y + 2, x2: p.x + 10 + estW, y2: p.y + 16 },
         },
       ];
 
@@ -337,23 +397,20 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
   const maxAttendanceMetric = Math.max(1, ...filteredShows.map((s) => s.attendance));
   const maxPriceMetric = Math.max(1, ...filteredShows.map((s) => s.avgTicket));
 
-  const artworkSrc = activeShow ? getBroadwayArtworkPath(activeShow.slug) : null;
-  const showArtwork = activeShow && artworkSrc && !brokenLogos[activeShow.slug];
-
   const handleSelectShow = (slug: string, openDrawer = true) => {
     setSelectedSlug(slug);
     if (openDrawer) setSpotlightOpen(true);
   };
 
   return (
-    <div className="relative grid gap-7 lg:grid-cols-12 items-start">
-      {/* LEFT RAIL: Weekly pulse first, optional show inspector tucked below */}
-      <aside className="min-w-0 space-y-5 lg:col-span-4 lg:sticky lg:top-6">
+    <div className="relative grid gap-6 xl:grid-cols-12 items-start">
+      {/* COLUMN 1 (3 cols): Filters + Weekly Briefing + Optional Spotlight */}
+      <aside className="min-w-0 space-y-4 xl:col-span-3">
         <section
-          className="border border-[#101b36]/20 border-t-4 p-5"
+          className="border border-[#101b36]/20 border-t-4 p-4"
           style={{ borderTopColor: NAVY, backgroundColor: SURFACE_BLUE }}
         >
-          <div className="flex items-center justify-between gap-3 border-b border-[#101b36]/15 pb-3">
+          <div className="flex items-center justify-between gap-2 border-b border-[#101b36]/15 pb-2.5">
             <h2 className="text-base font-bold" style={{ color: NAVY }}>
               Week Filters
             </h2>
@@ -373,7 +430,7 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
             </button>
           </div>
 
-          <div className="mt-4 space-y-3.5 text-sm">
+          <div className="mt-3.5 space-y-3 text-sm">
             <div>
               <label className="block text-xs font-bold" style={{ color: NAVY }}>
                 Reporting Week
@@ -381,7 +438,7 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
               <select
                 value={snapshot.weekEnding}
                 onChange={(e) => setSelectedWeek(e.target.value)}
-                className="mt-1 w-full border border-[#101b36]/25 bg-white px-3 py-2 text-sm font-medium text-[#101b36]"
+                className="mt-1 w-full border border-[#101b36]/25 bg-white px-2.5 py-1.5 text-xs font-medium text-[#101b36]"
               >
                 {snapshots.map((s) => (
                   <option key={s.weekEnding} value={s.weekEnding}>
@@ -393,22 +450,19 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
 
             <div>
               <label className="block text-xs font-bold" style={{ color: NAVY }}>
-                Search Show or Theatre
+                Search Show / Theatre
               </label>
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Hamilton, Imperial, Wicked..."
-                className="mt-1 w-full border border-[#101b36]/25 bg-white px-3 py-2 text-sm text-[#101b36] placeholder:text-slate-400"
+                placeholder="Hamilton, Imperial..."
+                className="mt-1 w-full border border-[#101b36]/25 bg-white px-2.5 py-1.5 text-xs text-[#101b36] placeholder:text-slate-400"
               />
             </div>
 
             <div>
-              <span className="block text-xs font-bold" style={{ color: NAVY }}>
-                Type
-              </span>
-              <div className="mt-1.5 grid grid-cols-2 gap-1.5">
+              <div className="grid grid-cols-2 gap-1.5">
                 {availableTypes.map((t) => {
                   const active = typeFilter === t;
                   return (
@@ -416,7 +470,7 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
                       key={t}
                       type="button"
                       onClick={() => setTypeFilter(t)}
-                      className="border px-2.5 py-1.5 text-xs font-semibold transition"
+                      className="border px-2 py-1 text-xs font-semibold transition"
                       style={{
                         borderColor: active ? NAVY : "rgba(16, 27, 54, 0.22)",
                         backgroundColor: active ? NAVY : "#ffffff",
@@ -433,7 +487,7 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
             <div>
               <div className="flex items-center justify-between text-xs">
                 <label htmlFor="cap-slider" className="font-bold" style={{ color: NAVY }}>
-                  Minimum Capacity
+                  Min. Capacity
                 </label>
                 <span className="font-bold tabular-nums" style={{ color: MAROON }}>
                   {minCapacity}%+
@@ -447,59 +501,57 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
                 step={5}
                 value={minCapacity}
                 onChange={(e) => setMinCapacity(Number(e.target.value))}
-                className="mt-1.5 w-full accent-[#6e2336]"
+                className="mt-1 w-full accent-[#6e2336]"
               />
             </div>
 
-            <div className="flex items-center justify-between border-t border-[#101b36]/15 pt-3 text-xs">
+            <div className="flex items-center justify-between border-t border-[#101b36]/15 pt-2.5 text-xs">
               <span className="text-slate-600">Rankings</span>
               <button
                 type="button"
                 onClick={() => setSortOrder((o) => (o === "desc" ? "asc" : "desc"))}
-                className="border border-[#6e2336]/40 bg-white px-2.5 py-1 font-semibold"
+                className="border border-[#6e2336]/40 bg-white px-2 py-1 font-semibold"
                 style={{ color: MAROON }}
               >
-                {sortOrder === "desc" ? "Highest first" : "Lowest first"}
+                {sortOrder === "desc" ? "High → Low" : "Low → High"}
               </button>
             </div>
           </div>
         </section>
 
-        {/* What's Notable This Week */}
-        <section className="border border-[#101b36]/20 bg-white p-5">
+        <section className="border border-[#101b36]/20 bg-white p-4">
           <h2
-            className="border-l-4 pl-3 text-base font-bold"
+            className="border-l-4 pl-2.5 text-sm font-bold"
             style={{ borderColor: MAROON, color: NAVY }}
           >
             This Week on Broadway
           </h2>
-          <ul className="mt-3.5 space-y-3">
+          <ul className="mt-3 space-y-2.5">
             {picks.blotter.map((entry) => (
               <li
                 key={entry.id}
-                className="border-t border-[#101b36]/15 pt-3 first:border-t-0 first:pt-0"
+                className="border-t border-[#101b36]/15 pt-2.5 first:border-t-0 first:pt-0"
               >
-                <div className="flex items-baseline justify-between gap-2 text-xs">
+                <div className="flex items-baseline justify-between gap-2 text-[11px]">
                   <span className="font-bold" style={{ color: MAROON }}>
                     {entry.tag}
                   </span>
                   <span className="tabular-nums text-slate-500">{entry.date}</span>
                 </div>
-                <p className="mt-1 text-sm leading-relaxed text-slate-700">{entry.text}</p>
+                <p className="mt-0.5 text-xs leading-relaxed text-slate-700">{entry.text}</p>
               </li>
             ))}
           </ul>
         </section>
 
-        {/* Optional Personalized Show Inspector */}
-        <section className="border border-[#101b36]/20 bg-white p-5">
+        <section className="border border-[#101b36]/20 bg-white p-4">
           <button
             type="button"
             onClick={() => setSpotlightOpen((v) => !v)}
             className="flex w-full items-center justify-between gap-2 text-left"
           >
             <span
-              className="border-l-4 pl-3 text-base font-bold"
+              className="border-l-4 pl-2.5 text-sm font-bold"
               style={{ borderColor: SLATE_BLUE, color: NAVY }}
             >
               Show Spotlight (Optional)
@@ -510,12 +562,12 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
           </button>
 
           {spotlightOpen && activeShow && (
-            <div className="mt-4 space-y-3 border-t border-[#101b36]/15 pt-4">
+            <div className="mt-3 space-y-3 border-t border-[#101b36]/15 pt-3">
               <select
                 aria-label="Choose production to inspect"
                 value={activeShow.slug}
                 onChange={(e) => setSelectedSlug(e.target.value)}
-                className="w-full border border-[#101b36]/25 bg-[#fcf9fa] px-3 py-2 text-sm font-medium text-[#101b36]"
+                className="w-full border border-[#101b36]/25 bg-[#fcf9fa] px-2.5 py-1.5 text-xs font-medium text-[#101b36]"
               >
                 {showsByGross.map((s) => (
                   <option key={s.slug} value={s.slug}>
@@ -525,69 +577,50 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
               </select>
 
               <div
-                className="flex items-center gap-3 border border-[#101b36]/15 p-3"
+                className="flex items-center gap-3 border border-[#101b36]/15 p-2.5"
                 style={{ backgroundColor: MAROON_SOFT }}
               >
-                {showArtwork ? (
-                  <img
-                    src={artworkSrc}
-                    alt={`${activeShow.show} artwork`}
-                    onError={() =>
-                      setBrokenLogos((prev) => ({ ...prev, [activeShow.slug]: true }))
-                    }
-                    className="h-12 w-12 shrink-0 border border-[#101b36]/20 bg-white object-cover"
-                  />
-                ) : (
-                  <div
-                    className="flex h-12 w-12 shrink-0 items-center justify-center border border-[#6e2336]/35 bg-white text-base font-black"
-                    style={{ color: MAROON }}
-                    aria-hidden="true"
-                  >
-                    {getMonogram(activeShow.show)}
-                  </div>
-                )}
+                <PlaybillArt show={activeShow} size="md" />
                 <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <h3 className="truncate text-sm font-bold" style={{ color: NAVY }}>
-                      {activeShow.show}
-                    </h3>
-                    {activePick?.reviewTag && (
-                      <span
-                        className="shrink-0 border px-1.5 py-0.5 text-[10px] font-semibold"
-                        style={{ borderColor: MAROON, color: MAROON, backgroundColor: "#fff" }}
-                      >
-                        {activePick.reviewTag}
-                      </span>
-                    )}
-                  </div>
+                  <h3 className="truncate text-sm font-bold" style={{ color: NAVY }}>
+                    {activeShow.show}
+                  </h3>
                   <p className="truncate text-xs text-slate-600">
                     {activeShow.theatre} · {activeShow.type}
                   </p>
+                  {activePick?.reviewTag && (
+                    <span
+                      className="mt-1 inline-block border px-1.5 py-0.5 text-[10px] font-semibold"
+                      style={{ borderColor: MAROON, color: MAROON, backgroundColor: "#fff" }}
+                    >
+                      {activePick.reviewTag}
+                    </span>
+                  )}
                 </div>
               </div>
 
-              <dl className="grid grid-cols-2 gap-2.5 text-xs">
-                <div className="border border-[#101b36]/12 p-2.5" style={{ backgroundColor: SURFACE_BLUE }}>
+              <dl className="grid grid-cols-2 gap-2 text-xs">
+                <div className="border border-[#101b36]/12 p-2" style={{ backgroundColor: SURFACE_BLUE }}>
                   <dt className="text-slate-500">Gross</dt>
-                  <dd className="mt-0.5 text-sm font-bold tabular-nums" style={{ color: NAVY }}>
+                  <dd className="font-bold tabular-nums" style={{ color: NAVY }}>
                     {formatMoney(activeShow.gross)}
                   </dd>
                 </div>
-                <div className="border border-[#101b36]/12 p-2.5" style={{ backgroundColor: SURFACE_BLUE }}>
+                <div className="border border-[#101b36]/12 p-2" style={{ backgroundColor: SURFACE_BLUE }}>
                   <dt className="text-slate-500">Avg. Ticket</dt>
-                  <dd className="mt-0.5 text-sm font-bold tabular-nums" style={{ color: NAVY }}>
+                  <dd className="font-bold tabular-nums" style={{ color: NAVY }}>
                     {formatMoney(activeShow.avgTicket)}
                   </dd>
                 </div>
-                <div className="border border-[#101b36]/12 p-2.5" style={{ backgroundColor: SURFACE_BLUE }}>
+                <div className="border border-[#101b36]/12 p-2" style={{ backgroundColor: SURFACE_BLUE }}>
                   <dt className="text-slate-500">Attendance</dt>
-                  <dd className="mt-0.5 text-sm font-bold tabular-nums" style={{ color: NAVY }}>
+                  <dd className="font-bold tabular-nums" style={{ color: NAVY }}>
                     {activeShow.attendance.toLocaleString()}
                   </dd>
                 </div>
-                <div className="border border-[#101b36]/12 p-2.5" style={{ backgroundColor: MAROON_SOFT }}>
+                <div className="border border-[#101b36]/12 p-2" style={{ backgroundColor: MAROON_SOFT }}>
                   <dt className="text-slate-500">Capacity</dt>
-                  <dd className="mt-0.5 text-sm font-bold tabular-nums" style={{ color: MAROON }}>
+                  <dd className="font-bold tabular-nums" style={{ color: MAROON }}>
                     {activeShow.capacityPct}%
                   </dd>
                 </div>
@@ -607,27 +640,25 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
         </section>
       </aside>
 
-      {/* RIGHT CANVAS: KPIs, High/Low Extremes, Scatter, Rankings */}
-      <div className="min-w-0 space-y-6 lg:col-span-8">
-        <section aria-label="Key performance indicators" className="space-y-3.5">
+      {/* COLUMN 2 (6 cols): KPIs + High/Low Extremes + Scatter */}
+      <div className="min-w-0 space-y-5 xl:col-span-6">
+        <section aria-label="Key performance indicators" className="space-y-3">
           <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#101b36]/20 pb-2">
             <p className="text-sm font-medium text-slate-700">
               <strong className="font-bold" style={{ color: MAROON }}>
                 {filteredShows.length}
               </strong>{" "}
-              of {snapshot.shows.length} productions · Week ending{" "}
+              of {snapshot.shows.length} shows · Wk ending{" "}
               <strong className="font-bold" style={{ color: NAVY }}>
                 {snapshot.weekEnding}
               </strong>
             </p>
             <span className="text-xs text-slate-500">
-              {kpis.hasPrev
-                ? `PoP: ${prevSnapshot?.weekEnding}`
-                : "Add a prior snapshot for PoP deltas"}
+              {kpis.hasPrev ? `PoP: ${prevSnapshot?.weekEnding}` : "Add prior snapshot for PoP"}
             </span>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-3 sm:grid-cols-2">
             <KpiCard
               title="Total Box Office Gross"
               subtitle="Sum of weekly ticket revenue"
@@ -658,7 +689,7 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
             />
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-3 sm:grid-cols-2">
             <ExtremeCard
               metric="Gross High / Low"
               highShow={extremes.grossHigh}
@@ -691,36 +722,36 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
         </section>
 
         <section
-          className="border border-[#101b36]/20 border-t-4 bg-white p-5"
+          className="border border-[#101b36]/20 border-t-4 bg-white p-4"
           style={{ borderTopColor: MAROON }}
         >
-          <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
-              <h2 className="text-lg font-bold" style={{ color: NAVY }}>
+              <h2 className="text-base font-bold" style={{ color: NAVY }}>
                 Demand vs. Pricing Power
               </h2>
-              <p className="mt-1 text-sm text-slate-600">
-                Bubble area = gross; dashed line = median ticket ({formatMoney(medianTicket)}). Click a dot to open its spotlight.
+              <p className="text-xs text-slate-600">
+                Bubble area = gross; dashed line = median ticket ({formatMoney(medianTicket)}). Click a dot to inspect.
               </p>
             </div>
             <button
               type="button"
               onClick={() => setShowAllScatterLabels((v) => !v)}
-              className="border px-3 py-1.5 text-xs font-semibold whitespace-nowrap"
+              className="border px-2.5 py-1 text-xs font-semibold whitespace-nowrap"
               style={{
                 borderColor: "rgba(16, 27, 54, 0.25)",
                 backgroundColor: SURFACE_BLUE,
                 color: NAVY,
               }}
             >
-              {showAllScatterLabels ? "Top labels only" : "Attempt all labels"}
+              {showAllScatterLabels ? "Top labels" : "All labels"}
             </button>
           </div>
 
-          <div className="mt-3 overflow-x-auto">
+          <div className="mt-2.5 overflow-x-auto">
             <svg
               viewBox={`0 0 ${scatter.width} ${scatter.height}`}
-              className="h-auto w-full min-w-[560px] select-none"
+              className="h-auto w-full min-w-[520px] select-none"
               role="img"
               aria-label="Scatter plot comparing attendance and average ticket price"
               onMouseLeave={() => setHovered(null)}
@@ -751,35 +782,35 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
                 strokeOpacity={0.5}
               />
 
-              <text x={scatter.padL} y={scatter.height - 12} className="fill-slate-600 text-xs tabular-nums">
+              <text x={scatter.padL} y={scatter.height - 10} className="fill-slate-600 text-[11px] tabular-nums">
                 {scatter.minAtt.toLocaleString()} att
               </text>
               <text
                 x={(scatter.padL + scatter.width - scatter.padR) / 2}
-                y={scatter.height - 12}
+                y={scatter.height - 10}
                 textAnchor="middle"
-                className="text-xs font-semibold"
+                className="text-[11px] font-semibold"
                 fill={NAVY}
               >
                 Weekly Attendance →
               </text>
               <text
                 x={scatter.width - scatter.padR}
-                y={scatter.height - 12}
+                y={scatter.height - 10}
                 textAnchor="end"
-                className="fill-slate-600 text-xs tabular-nums"
+                className="fill-slate-600 text-[11px] tabular-nums"
               >
                 {scatter.maxAtt.toLocaleString()} att
               </text>
 
-              <text x={scatter.padL - 10} y={scatter.padT + 8} textAnchor="end" className="fill-slate-600 text-xs tabular-nums">
+              <text x={scatter.padL - 8} y={scatter.padT + 8} textAnchor="end" className="fill-slate-600 text-[11px] tabular-nums">
                 {formatMoney(scatter.maxPrice)}
               </text>
               <text
-                x={scatter.padL - 10}
+                x={scatter.padL - 8}
                 y={scatter.height - scatter.padB}
                 textAnchor="end"
-                className="fill-slate-600 text-xs tabular-nums"
+                className="fill-slate-600 text-[11px] tabular-nums"
               >
                 {formatMoney(scatter.minPrice)}
               </text>
@@ -787,7 +818,7 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
               {scatter.points.map(({ show, x, y }) => {
                 const isSelected = spotlightOpen && show.slug === activeShow?.slug;
                 const isHovered = show.slug === hovered?.show.slug;
-                const radius = 4 + Math.sqrt(show.gross / scatter.maxGross) * 6;
+                const radius = 3.8 + Math.sqrt(show.gross / scatter.maxGross) * 5.8;
                 const label = scatter.labelMap.get(show.slug);
 
                 return (
@@ -808,14 +839,14 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
                       r={isHovered || isSelected ? radius + 2 : radius}
                       fill={isHovered || isSelected ? MAROON : SURFACE_BLUE}
                       stroke={isHovered || isSelected ? NAVY : SLATE_BLUE}
-                      strokeWidth={isHovered || isSelected ? 2.2 : 1.5}
+                      strokeWidth={isHovered || isSelected ? 2 : 1.4}
                     />
                     {label && (
                       <text
                         x={label.x}
                         y={label.y}
                         textAnchor={label.anchor}
-                        className="text-xs tabular-nums"
+                        className="text-[11px] tabular-nums"
                         fill={isHovered || isSelected ? MAROON : "#1e293b"}
                         fontWeight={isHovered || isSelected ? 700 : 500}
                       >
@@ -828,49 +859,42 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
             </svg>
           </div>
         </section>
+      </div>
 
-        <div className="grid gap-6 xl:grid-cols-2">
-          <RankingTable
-            title="Attendance Ranking"
-            subtitle="Click a row to inspect in the left rail."
-            rows={attendanceRanked}
-            selectedSlug={spotlightOpen ? activeShow?.slug ?? null : null}
-            onSelect={(slug) => handleSelectShow(slug, true)}
-            valueText={(s) => s.attendance.toLocaleString()}
-            metaText={(s) => `${s.capacityPct}% cap · ${s.theatre}`}
-            barRatio={(s) => s.attendance / maxAttendanceMetric}
-            barColor={SLATE_BLUE}
-          />
-          <RankingTable
-            title="Average Ticket Price"
-            subtitle="Implied weekly yield per attendee."
-            rows={priceRanked}
-            selectedSlug={spotlightOpen ? activeShow?.slug ?? null : null}
-            onSelect={(slug) => handleSelectShow(slug, true)}
-            valueText={(s) => formatMoney(s.avgTicket)}
-            metaText={(s) => `Gross ${formatMoney(s.gross)}`}
-            barRatio={(s) => s.avgTicket / maxPriceMetric}
-            barColor={MAROON}
-          />
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#101b36]/15 pt-3 text-sm text-slate-600">
-          <span>
-            {showAllRows
-              ? `Showing all ${filteredShows.length} matching productions.`
-              : `Showing top ${Math.min(8, filteredShows.length)} of ${filteredShows.length} productions.`}
-          </span>
-          {filteredShows.length > 8 && (
-            <button
-              type="button"
-              onClick={() => setShowAllRows((v) => !v)}
-              className="font-semibold underline underline-offset-2"
-              style={{ color: MAROON }}
-            >
-              {showAllRows ? "Collapse to Top 8" : `Show all ${filteredShows.length}`}
-            </button>
-          )}
-        </div>
+      {/* COLUMN 3 (3 cols): Stacked Attendance & Ticket Price Rankings */}
+      <div className="min-w-0 space-y-5 xl:col-span-3">
+        <RankingTable
+          title="Attendance Ranking"
+          subtitle="Click a row to inspect."
+          rows={attendanceRanked}
+          selectedSlug={spotlightOpen ? activeShow?.slug ?? null : null}
+          onSelect={(slug) => handleSelectShow(slug, true)}
+          valueText={(s) => s.attendance.toLocaleString()}
+          metaText={(s) => `${s.capacityPct}% cap`}
+          barRatio={(s) => s.attendance / maxAttendanceMetric}
+          barColor={SLATE_BLUE}
+        />
+        <RankingTable
+          title="Avg. Ticket Price"
+          subtitle="Yield per attendee."
+          rows={priceRanked}
+          selectedSlug={spotlightOpen ? activeShow?.slug ?? null : null}
+          onSelect={(slug) => handleSelectShow(slug, true)}
+          valueText={(s) => formatMoney(s.avgTicket)}
+          metaText={(s) => `Gross ${formatMoney(s.gross)}`}
+          barRatio={(s) => s.avgTicket / maxPriceMetric}
+          barColor={MAROON}
+        />
+        {filteredShows.length > 6 && (
+          <button
+            type="button"
+            onClick={() => setShowAllRows((v) => !v)}
+            className="w-full border border-[#6e2336]/40 bg-white py-2 text-xs font-semibold"
+            style={{ color: MAROON }}
+          >
+            {showAllRows ? "Collapse to Top 6" : `Show all ${filteredShows.length}`}
+          </button>
+        )}
       </div>
 
       {hovered && (
@@ -882,12 +906,17 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
             top: Math.min(window.innerHeight - 150, hovered.clientY + 16),
           }}
         >
-          <p className="font-bold leading-snug" style={{ color: MAROON }}>
-            {hovered.show.show}
-          </p>
-          <p className="text-xs text-slate-500">
-            {hovered.show.theatre} · {hovered.show.type}
-          </p>
+          <div className="flex items-start gap-3">
+            <PlaybillArt show={hovered.show} size="sm" />
+            <div className="min-w-0">
+              <p className="truncate font-bold leading-snug" style={{ color: MAROON }}>
+                {hovered.show.show}
+              </p>
+              <p className="truncate text-xs text-slate-500">
+                {hovered.show.theatre} · {hovered.show.type}
+              </p>
+            </div>
+          </div>
           <div className="mt-2.5 grid grid-cols-2 gap-1.5 border-t border-[#101b36]/15 pt-2.5 text-xs tabular-nums">
             <span>Gross: {formatMoney(hovered.show.gross)}</span>
             <span>Avg: {formatMoney(hovered.show.avgTicket)}</span>
@@ -915,19 +944,19 @@ function KpiCard({
 }) {
   return (
     <div
-      className="min-w-0 border border-[#101b36]/20 border-t-4 bg-white p-5"
+      className="min-w-0 border border-[#101b36]/20 border-t-4 bg-white p-4"
       style={{ borderTopColor: accent }}
     >
-      <p className="text-sm font-bold" style={{ color: accent }}>
+      <p className="text-xs font-bold" style={{ color: accent }}>
         {title}
       </p>
-      <p className="mt-2 text-3xl font-bold tracking-tight tabular-nums" style={{ color: NAVY }}>
+      <p className="mt-1.5 text-2xl font-bold tracking-tight tabular-nums" style={{ color: NAVY }}>
         {value}
       </p>
-      <p className="mt-1.5 text-sm font-medium tabular-nums text-slate-700">
+      <p className="mt-1 text-xs font-medium tabular-nums text-slate-700">
         {delta ?? "No prior snapshot"}
       </p>
-      <p className="mt-1 text-xs text-slate-500">{subtitle}</p>
+      <p className="mt-0.5 text-[11px] text-slate-500">{subtitle}</p>
     </div>
   );
 }
@@ -947,18 +976,18 @@ function ExtremeCard({
 }) {
   return (
     <div
-      className="min-w-0 border border-[#101b36]/15 p-4 text-sm"
+      className="min-w-0 border border-[#101b36]/15 p-3.5 text-xs"
       style={{ backgroundColor: SURFACE_BLUE }}
     >
       <p className="font-bold" style={{ color: NAVY }}>
         {metric}
       </p>
-      <div className="mt-2.5 space-y-2">
+      <div className="mt-2 space-y-1.5">
         {highShow && (
           <button
             type="button"
             onClick={() => onSelect(highShow.slug)}
-            className="flex w-full items-baseline justify-between gap-3 text-left hover:underline"
+            className="flex w-full items-baseline justify-between gap-2 text-left hover:underline"
           >
             <span className="min-w-0 truncate font-semibold text-[#101b36]">
               High · {highShow.show}
@@ -972,7 +1001,7 @@ function ExtremeCard({
           <button
             type="button"
             onClick={() => onSelect(lowShow.slug)}
-            className="flex w-full items-baseline justify-between gap-3 text-left hover:underline"
+            className="flex w-full items-baseline justify-between gap-2 text-left hover:underline"
           >
             <span className="min-w-0 truncate text-slate-600">Low · {lowShow.show}</span>
             <span className="shrink-0 font-semibold tabular-nums text-slate-700">
@@ -1007,16 +1036,16 @@ function RankingTable({
   barColor: string;
 }) {
   return (
-    <section className="min-w-0 border border-[#101b36]/20 bg-white p-5">
+    <section className="min-w-0 border border-[#101b36]/20 bg-white p-4">
       <h3
-        className="border-l-4 pl-3 text-lg font-bold"
+        className="border-l-4 pl-2.5 text-sm font-bold"
         style={{ borderColor: barColor, color: NAVY }}
       >
         {title}
       </h3>
-      <p className="mt-1 text-sm text-slate-500">{subtitle}</p>
+      <p className="mt-0.5 text-xs text-slate-500">{subtitle}</p>
 
-      <div className="mt-4 divide-y divide-[#101b36]/12">
+      <div className="mt-3 divide-y divide-[#101b36]/12">
         {rows.map((row, idx) => {
           const isSelected = row.slug === selectedSlug;
           return (
@@ -1024,18 +1053,18 @@ function RankingTable({
               key={row.slug}
               type="button"
               onClick={() => onSelect(row.slug)}
-              className="block w-full py-3 text-left transition"
+              className="block w-full py-2 text-left transition"
               style={{
                 backgroundColor: isSelected ? MAROON_SOFT : "transparent",
-                marginLeft: isSelected ? "-0.5rem" : undefined,
-                marginRight: isSelected ? "-0.5rem" : undefined,
-                paddingLeft: isSelected ? "0.5rem" : undefined,
-                paddingRight: isSelected ? "0.5rem" : undefined,
+                marginLeft: isSelected ? "-0.375rem" : undefined,
+                marginRight: isSelected ? "-0.375rem" : undefined,
+                paddingLeft: isSelected ? "0.375rem" : undefined,
+                paddingRight: isSelected ? "0.375rem" : undefined,
               }}
             >
-              <div className="flex items-baseline justify-between gap-3 text-sm">
+              <div className="flex items-baseline justify-between gap-2 text-xs">
                 <span className="min-w-0 truncate font-semibold" style={{ color: NAVY }}>
-                  <span className="mr-2 font-bold tabular-nums" style={{ color: MAROON }}>
+                  <span className="mr-1.5 font-bold tabular-nums" style={{ color: MAROON }}>
                     {idx + 1}.
                   </span>
                   {row.show}
@@ -1044,9 +1073,9 @@ function RankingTable({
                   {valueText(row)}
                 </span>
               </div>
-              <div className="mt-1.5 flex items-center justify-between gap-3 text-xs text-slate-500">
+              <div className="mt-1 flex items-center justify-between gap-2 text-[11px] text-slate-500">
                 <span className="min-w-0 truncate">{metaText(row)}</span>
-                <span className="h-2 w-20 shrink-0 bg-[#101b36]/10">
+                <span className="h-1.5 w-14 shrink-0 bg-[#101b36]/10">
                   <span
                     className="block h-full"
                     style={{

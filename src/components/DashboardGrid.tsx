@@ -2,9 +2,39 @@ import Image from "next/image";
 import Link from "next/link";
 import { DASHBOARDS } from "@/data/portfolio";
 
-export default function DashboardGrid() {
-  const previewDashboards = DASHBOARDS.slice(0, 3);
+interface DataProjectCard {
+  id: string;
+  title: string;
+  platform: "Next.js App" | "Tableau Public" | "Sigma Computing";
+  description: string;
+  href: string;
+  external?: boolean;
+  imagePath?: string;
+  badgeText?: string;
+}
 
+const FEATURED_DATA_PROJECTS: DataProjectCard[] = [
+  {
+    id: "broadway-analytics",
+    title: "Broadway Grosses & Capacity Dashboard",
+    platform: "Next.js App",
+    description:
+      "Weekly box office totals, PoP deltas, per-show highs and lows, demand-vs-price scatter plot, and optional show spotlight.",
+    href: "/projects/broadway",
+    badgeText: "BWY",
+  },
+  ...DASHBOARDS.slice(0, 2).map((item) => ({
+    id: item.id,
+    title: item.questionTitle,
+    platform: "Tableau Public" as const,
+    description: item.description,
+    href: item.tableauUrl,
+    external: true,
+    imagePath: item.imagePath,
+  })),
+];
+
+export default function DashboardGrid() {
   return (
     <section
       id="projects"
@@ -18,46 +48,70 @@ export default function DashboardGrid() {
               href="/projects/broadway"
               className="text-base font-bold underline text-[#6e2336]"
             >
-              Broadway Dashboard
+              Broadway App
             </Link>
             <Link
               href="/projects"
               className="text-base font-bold underline text-[#2b3bd6]"
             >
-              View all Visualizations ({DASHBOARDS.length})
+              View all Data Projects ({DASHBOARDS.length + 1})
             </Link>
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-10 items-start">
-          {previewDashboards.map((item) => (
+          {FEATURED_DATA_PROJECTS.map((item) => (
             <article key={item.id} className="space-y-4">
               <div className="relative aspect-[16/10] w-full overflow-hidden bg-white border-2 border-[#171a3d]/12">
-                <Image
-                  src={item.imagePath}
-                  alt={item.questionTitle}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 33vw"
-                  className="object-cover object-top"
-                />
+                {item.imagePath ? (
+                  <Image
+                    src={item.imagePath}
+                    alt={item.title}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 33vw"
+                    className="object-cover object-top"
+                  />
+                ) : (
+                  <div className="flex h-full w-full flex-col justify-between bg-[#fcf9fa] p-5 border-t-4 border-t-[#6e2336]">
+                    <span className="text-xs font-bold uppercase tracking-wider text-[#6e2336]">
+                      {item.platform}
+                    </span>
+                    <div className="space-y-1">
+                      <p className="text-3xl font-black tracking-tight text-[#171a3d]">
+                        {item.badgeText ?? "APP"}
+                      </p>
+                      <p className="text-sm font-semibold text-[#171a3d]/80">
+                        Interactive PoP &amp; Capacity Suite
+                      </p>
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div className="space-y-2">
-                <h3 className="text-[1.4rem] leading-tight">
-                  {item.questionTitle}
-                </h3>
-                <p className="text-[1rem] text-[#171a3d]/85">
-                  {item.description}
+                <p className="text-xs font-bold uppercase tracking-wider text-[#6e2336]">
+                  {item.platform}
                 </p>
+                <h3 className="text-[1.4rem] leading-tight">{item.title}</h3>
+                <p className="text-[1rem] text-[#171a3d]/85">{item.description}</p>
                 <p className="pt-0.5">
-                  <a
-                    href={item.tableauUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-bold underline text-[#2b3bd6]"
-                  >
-                    Open on Tableau Public
-                  </a>
+                  {item.external ? (
+                    <a
+                      href={item.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-bold underline text-[#2b3bd6]"
+                    >
+                      Open on Tableau Public
+                    </a>
+                  ) : (
+                    <Link
+                      href={item.href}
+                      className="font-bold underline text-[#6e2336]"
+                    >
+                      Open interactive dashboard
+                    </Link>
+                  )}
                 </p>
               </div>
             </article>
