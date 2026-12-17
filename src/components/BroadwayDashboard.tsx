@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import type { BroadwaySnapshot, BroadwayShowRow } from "@/lib/broadway";
-import { getBroadwayArtworkPath } from "@/lib/broadway";
 
 interface Props {
   snapshots: BroadwaySnapshot[];
@@ -38,6 +37,11 @@ function formatPointDelta(current: number, previous?: number, unit = "") {
   const diff = current - previous;
   const sign = diff > 0 ? "+" : "";
   return `${sign}${diff.toFixed(1)}${unit} vs prior wk`;
+}
+
+function getBroadwayArtworkPath(slug: string): string | null {
+  const verifiedArtwork: Record<string, string> = {};
+  return verifiedArtwork[slug] ?? null;
 }
 
 function getMonogram(title: string) {
