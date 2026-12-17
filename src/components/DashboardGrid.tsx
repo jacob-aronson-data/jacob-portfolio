@@ -11,14 +11,22 @@ export default function DashboardGrid() {
       className="w-full bg-[#f2f4fb] text-[#171a3d] pt-12 pb-20 sm:pt-16 sm:pb-24"
     >
       <div className="w-full px-6 md:px-12 space-y-8">
-        <div className="flex items-baseline justify-between gap-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-4">
           <h2 className="text-[2.25rem] sm:text-[3rem]">Data Projects</h2>
-          <Link
-            href="/projects"
-            className="text-base font-bold underline text-[#2b3bd6] shrink-0"
-          >
-            View all Visualizations ({DASHBOARDS.length})
-          </Link>
+          <div className="flex items-center gap-6 shrink-0">
+            <Link
+              href="/projects/broadway"
+              className="text-base font-bold underline text-[#6e2336]"
+            >
+              Broadway Dashboard
+            </Link>
+            <Link
+              href="/projects"
+              className="text-base font-bold underline text-[#2b3bd6]"
+            >
+              View all Visualizations ({DASHBOARDS.length})
+            </Link>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-10 items-start">

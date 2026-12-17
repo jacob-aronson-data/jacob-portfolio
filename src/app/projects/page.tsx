@@ -26,20 +26,49 @@ export default function ProjectsPage() {
               <h1 className="text-[2.75rem] sm:text-[4rem] text-[#171a3d]">
                 Data Projects
               </h1>
-              <a
-                href={SITE_CONFIG.links.tableau}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-base font-bold underline text-[#2b3bd6]"
-              >
-                Full Tableau Public profile
-              </a>
+              <div className="flex flex-wrap items-center gap-6">
+                <Link
+                  href="/projects/broadway"
+                  className="text-base font-bold underline text-[#6e2336]"
+                >
+                  Interactive Broadway Dashboard
+                </Link>
+                <a
+                  href={SITE_CONFIG.links.tableau}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-base font-bold underline text-[#2b3bd6]"
+                >
+                  Full Tableau Public profile
+                </a>
+              </div>
             </div>
             <p className="text-lg text-[#171a3d]/85 max-w-[58ch]">
               Interactive dashboards and visual analyses built in Tableau,
               spanning business KPIs, public polling, sports, and spatial data.
             </p>
           </div>
+
+          <section className="border-2 border-[#6e2336]/30 border-t-4 border-t-[#6e2336] bg-white p-6 flex flex-wrap items-center justify-between gap-4">
+            <div className="space-y-1 max-w-[60ch]">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#6e2336]">
+                Featured Live App
+              </p>
+              <h2 className="text-[1.5rem] leading-tight text-[#171a3d]">
+                Broadway Grosses &amp; Capacity Dashboard
+              </h2>
+              <p className="text-[1rem] text-[#171a3d]/85">
+                Weekly box office totals, PoP comparisons, per-show highs and
+                lows, demand-vs-price scatter plot, and production rankings.
+              </p>
+            </div>
+            <Link
+              href="/projects/broadway"
+              className="border border-[#171a3d] bg-[#171a3d] px-4 py-2.5 text-sm font-bold text-white no-underline hover:bg-[#6e2336] hover:border-[#6e2336]"
+            >
+              Open Broadway Dashboard →
+            </Link>
+          </section>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-x-10 gap-y-12 items-start">
             {DASHBOARDS.map((item) => (
