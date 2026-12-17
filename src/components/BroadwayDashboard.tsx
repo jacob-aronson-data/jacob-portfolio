@@ -39,6 +39,13 @@ function formatPointDelta(current: number, previous?: number, unit = "") {
   return `${sign}${diff.toFixed(1)}${unit} vs prior wk`;
 }
 
+function getMonogram(title: string) {
+  const cleaned = title.replace(/^(The|A|An)\s+/i, "").trim();
+  const words = cleaned.split(/\s+/).filter(Boolean);
+  if (words.length === 1) return words[0].slice(0, 2).toUpperCase();
+  return `${words[0][0] ?? ""}${words[1][0] ?? ""}`.toUpperCase();
+}
+
 export default function BroadwayDashboard({ snapshots, picks }: Props) {
   const [selectedWeek, setSelectedWeek] = useState(snapshots[0]?.weekEnding ?? "");
   const [typeFilter, setTypeFilter] = useState<"All" | "Musical" | "Play" | "Special">("All");
@@ -47,9 +54,8 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
   const [sortOrder, setSortOrder] = useState<"desc" | "asc">("desc");
   const [showAllRows, setShowAllRows] = useState(false);
   const [showAllScatterLabels, setShowAllScatterLabels] = useState(false);
-  const [selectedSlug, setSelectedSlug] = useState<string | null>(
-    snapshots[0]?.shows[0]?.slug ?? null
-  );
+  const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
+  const [logoFailedBySlug, setLogoFailedBySlug] = useState<Record<string, boolean>>({});
   const [hovered, setHovered] = useState<{
     show: BroadwayShowRow;
     clientX: number;
@@ -85,6 +91,11 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
     });
   }, [snapshot, typeFilter, minCapacity, searchQuery]);
 
+  const showsForSelector = useMemo(
+    () => [...snapshot.shows].sort((a, b) => b.gross - a.gross),
+    [snapshot]
+  );
+
   const attendanceRanked = useMemo(() => {
     const list = [...filteredShows].sort((a, b) =>
       sortOrder === "desc" ? b.attendance - a.attendance : a.attendance - b.attendance
@@ -99,8 +110,11 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
     return showAllRows ? list : list.slice(0, 7);
   }, [filteredShows, sortOrder, showAllRows]);
 
+  const defaultSlug = showsForSelector[0]?.slug ?? null;
+
   const activeShow =
     snapshot.shows.find((s) => s.slug === (hovered?.show.slug ?? selectedSlug)) ??
+    snapshot.shows.find((s) => s.slug === defaultSlug) ??
     filteredShows[0] ??
     snapshot.shows[0];
 
@@ -218,7 +232,7 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
     const priority = [...points].sort((a, b) => {
       const score = (p: typeof a) => {
         if (p.show.slug === hovered?.show.slug) return 1000000000;
-        if (p.show.slug === selectedSlug) return 500000000;
+        if (p.show.slug === activeShow?.slug) return 500000000;
         return p.show.gross;
       };
       return score(b) - score(a);
@@ -237,7 +251,7 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
 
     for (const p of priority) {
       const isPinned =
-        p.show.slug === hovered?.show.slug || p.show.slug === selectedSlug;
+        p.show.slug === hovered?.show.slug || p.show.slug === activeShow?.slug;
       if (!isPinned && placedCount >= maxAutoLabels) continue;
 
       const text = p.show.show.length > 22 ? `${p.show.show.slice(0, 21)}…` : p.show.show;
@@ -308,17 +322,19 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
     filteredShows,
     snapshot.shows,
     hovered?.show.slug,
-    selectedSlug,
+    activeShow?.slug,
     showAllScatterLabels,
     medianTicket,
   ]);
 
   const maxAttendanceMetric = Math.max(1, ...filteredShows.map((s) => s.attendance));
   const maxPriceMetric = Math.max(1, ...filteredShows.map((s) => s.avgTicket));
+  const activeLogoPath = activeShow ? `/images/broadway/${activeShow.slug}.png` : null;
+  const showActiveLogo = activeShow && activeLogoPath && !logoFailedBySlug[activeShow.slug];
 
   return (
     <div className="relative grid gap-7 lg:grid-cols-12 items-start">
-      {/* LEFT RAIL: Compact, high-legibility controls + active show + blotter */}
+      {/* LEFT RAIL */}
       <aside className="min-w-0 space-y-5 lg:col-span-4 lg:sticky lg:top-6">
         <section
           className="border border-[#101b36]/20 border-t-4 p-5"
@@ -335,6 +351,7 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
                 setSearchQuery("");
                 setMinCapacity(0);
                 setSortOrder("desc");
+                setSelectedSlug(defaultSlug);
               }}
               className="shrink-0 text-sm font-semibold underline underline-offset-2"
               style={{ color: MAROON }}
@@ -435,14 +452,14 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
           </div>
         </section>
 
-        {/* Active Show Inspector */}
+        {/* Production Selector + Playbill Card */}
         <section className="border border-[#101b36]/20 bg-white p-5">
           <div className="flex items-center justify-between gap-2">
             <h2
               className="border-l-4 pl-3 text-lg font-bold"
               style={{ borderColor: MAROON, color: NAVY }}
             >
-              Selected Production
+              Production Spotlight
             </h2>
             {activePick?.reviewTag && (
               <span
@@ -453,16 +470,56 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
               </span>
             )}
           </div>
+
+          <div className="mt-3">
+            <label htmlFor="show-selector" className="block text-xs font-semibold text-slate-500">
+              Select production (defaults to top grossing)
+            </label>
+            <select
+              id="show-selector"
+              value={activeShow?.slug ?? ""}
+              onChange={(e) => setSelectedSlug(e.target.value)}
+              className="mt-1 w-full border border-[#101b36]/25 bg-[#fcf9fa] px-3 py-2 text-sm font-medium text-[#101b36] focus:border-[#6e2336] focus:outline-none"
+            >
+              {showsForSelector.map((s) => (
+                <option key={s.slug} value={s.slug}>
+                  {s.show} — {formatMoney(s.gross)}
+                </option>
+              ))}
+            </select>
+          </div>
+
           {activeShow ? (
-            <div className="mt-3.5 space-y-3">
-              <div>
-                <h3 className="text-lg font-bold leading-snug" style={{ color: NAVY }}>
-                  {activeShow.show}
-                </h3>
-                <p className="text-sm text-slate-500">
-                  {activeShow.theatre} · {activeShow.type}
-                </p>
+            <div className="mt-4 space-y-3">
+              <div className="flex items-center gap-3.5 border border-[#101b36]/15 p-3" style={{ backgroundColor: MAROON_SOFT }}>
+                {showActiveLogo ? (
+                  <img
+                    src={activeLogoPath}
+                    alt={`${activeShow.show} artwork`}
+                    onError={() =>
+                      setLogoFailedBySlug((prev) => ({ ...prev, [activeShow.slug]: true }))
+                    }
+                    className="h-14 w-14 shrink-0 border border-[#101b36]/20 bg-white object-cover"
+                  />
+                ) : (
+                  <div
+                    className="flex h-14 w-14 shrink-0 items-center justify-center border border-[#6e2336]/30 bg-white text-lg font-black tracking-tight"
+                    style={{ color: MAROON }}
+                    aria-hidden="true"
+                  >
+                    {getMonogram(activeShow.show)}
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <h3 className="truncate text-lg font-bold leading-snug" style={{ color: NAVY }}>
+                    {activeShow.show}
+                  </h3>
+                  <p className="truncate text-sm text-slate-600">
+                    {activeShow.theatre} · {activeShow.type}
+                  </p>
+                </div>
               </div>
+
               <dl className="grid grid-cols-2 gap-3 border-y border-[#101b36]/15 py-3 text-sm">
                 <div>
                   <dt className="text-slate-500">Weekly Gross</dt>
@@ -498,6 +555,9 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
               {activePick?.note && (
                 <p className="text-sm leading-relaxed text-slate-700">{activePick.note}</p>
               )}
+              <p className="text-xs text-slate-400">
+                Drop optional PNGs at <code className="text-slate-600">public/images/broadway/&lt;slug&gt;.png</code> to replace monograms.
+              </p>
             </div>
           ) : null}
         </section>
@@ -531,7 +591,6 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
 
       {/* RIGHT WORKSPACE */}
       <div className="min-w-0 space-y-6 lg:col-span-8">
-        {/* Main KPIs + Per-Show High/Low (2x2 on tablet/laptop, 4 across on xl) */}
         <section aria-label="Key performance indicators" className="space-y-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#101b36]/20 pb-2.5">
             <p className="text-sm font-medium text-slate-700">
@@ -709,7 +768,7 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
               </text>
 
               {scatter.points.map(({ show, x, y }) => {
-                const isSelected = show.slug === selectedSlug;
+                const isSelected = show.slug === activeShow?.slug;
                 const isHovered = show.slug === hovered?.show.slug;
                 const radius = 4 + Math.sqrt(show.gross / scatter.maxGross) * 6;
                 const label = scatter.labelMap.get(show.slug);
@@ -757,7 +816,7 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
         <div className="grid gap-6 xl:grid-cols-2">
           <RankingTable
             title="Attendance Ranking"
-            subtitle="Click a row to pin in the left inspector."
+            subtitle="Click a row to pin in the left spotlight."
             rows={attendanceRanked}
             selectedSlug={activeShow?.slug ?? null}
             onSelect={setSelectedSlug}
