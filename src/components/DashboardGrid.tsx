@@ -15,26 +15,70 @@ interface FeaturedTile {
 function BroadwayThumbnail() {
   return (
     <div
-      className="flex h-full w-full flex-col justify-between bg-[#101b36] text-white border-t-4 border-t-[#6e2336]"
+      className="relative h-full w-full overflow-hidden bg-[#f8f5f6] text-[#101b36]"
       aria-hidden="true"
     >
-      <div className="flex items-center justify-between border-b border-white/15 px-4 py-2.5 text-[11px] font-bold uppercase tracking-widest text-[#f3c6d0]">
-        <span>Playbill Analytics</span>
-        <span className="bg-[#6e2336] px-2 py-0.5 text-white">Live App</span>
-      </div>
-      <div className="px-5 py-4 space-y-1">
-        <p className="text-2xl sm:text-3xl font-black tracking-tight leading-none">
-          BROADWAY
-        </p>
-        <p className="text-xs sm:text-sm text-white/80">
-          Weekly grosses, capacity, PoP deltas &amp; demand scatter
-        </p>
-      </div>
-      <div className="grid grid-cols-3 border-t border-white/15 bg-[#171a3d] text-center text-[11px] font-semibold">
-        <div className="py-2 border-r border-white/10">KPIs + PoP</div>
-        <div className="py-2 border-r border-white/10">High / Low</div>
-        <div className="py-2 text-[#f3c6d0]">Spotlight</div>
-      </div>
+      <svg viewBox="0 0 640 400" className="block h-full w-full">
+        <rect x="0" y="0" width="640" height="400" fill="#f4f7fa" />
+        {/* Top playbill masthead */}
+        <rect x="0" y="0" width="640" height="58" fill="#101b36" />
+        <rect x="0" y="58" width="640" height="6" fill="#6e2336" />
+        <text
+          x="24"
+          y="37"
+          fill="#ffffff"
+          fontSize="22"
+          fontWeight="900"
+          letterSpacing="3"
+        >
+          PLAYBILL ANALYTICS
+        </text>
+        <text
+          x="616"
+          y="36"
+          textAnchor="end"
+          fill="#f3c6d0"
+          fontSize="14"
+          fontWeight="700"
+        >
+          WEEKLY GROSSES
+        </text>
+
+        {/* Left mini KPI stack */}
+        <rect x="24" y="84" width="180" height="86" fill="#ffffff" stroke="#101b36" strokeOpacity="0.18" />
+        <rect x="24" y="84" width="180" height="5" fill="#6e2336" />
+        <text x="38" y="112" fill="#6e2336" fontSize="12" fontWeight="800">WEEKLY GROSS</text>
+        <text x="38" y="148" fill="#101b36" fontSize="26" fontWeight="900">$45.7M</text>
+
+        <rect x="24" y="184" width="180" height="86" fill="#ffffff" stroke="#101b36" strokeOpacity="0.18" />
+        <rect x="24" y="184" width="180" height="5" fill="#24476e" />
+        <text x="38" y="212" fill="#24476e" fontSize="12" fontWeight="800">MEAN CAPACITY</text>
+        <text x="38" y="248" fill="#101b36" fontSize="26" fontWeight="900">88.4%</text>
+
+        <rect x="24" y="284" width="180" height="86" fill="#f8f2f4" stroke="#6e2336" strokeOpacity="0.3" />
+        <text x="38" y="312" fill="#6e2336" fontSize="12" fontWeight="800">HIGH / LOW</text>
+        <text x="38" y="338" fill="#101b36" fontSize="14" fontWeight="700">HAMILTON · $3.2M</text>
+        <text x="38" y="358" fill="#475569" fontSize="12">FANTASTICKS · $338K</text>
+
+        {/* Right demand vs pricing scatter preview */}
+        <rect x="224" y="84" width="392" height="286" fill="#ffffff" stroke="#101b36" strokeOpacity="0.18" />
+        <text x="244" y="112" fill="#101b36" fontSize="14" fontWeight="800">
+          Demand vs. Pricing Power
+        </text>
+        <line x1="256" y1="238" x2="594" y2="238" stroke="#6e2336" strokeDasharray="6 5" strokeOpacity="0.55" />
+        <line x1="256" y1="336" x2="594" y2="336" stroke="#101b36" strokeOpacity="0.35" />
+        <line x1="256" y1="132" x2="256" y2="336" stroke="#101b36" strokeOpacity="0.35" />
+
+        <circle cx="310" cy="306" r="10" fill="#f4f7fa" stroke="#24476e" strokeWidth="3" />
+        <circle cx="366" cy="272" r="13" fill="#f4f7fa" stroke="#24476e" strokeWidth="3" />
+        <circle cx="424" cy="244" r="16" fill="#f8f2f4" stroke="#6e2336" strokeWidth="3" />
+        <circle cx="486" cy="186" r="22" fill="#6e2336" stroke="#101b36" strokeWidth="3" />
+        <text x="516" y="190" fill="#101b36" fontSize="14" fontWeight="800">HAMILTON</text>
+        <circle cx="548" cy="252" r="18" fill="#f8f2f4" stroke="#6e2336" strokeWidth="3" />
+        <text x="512" y="284" fill="#6e2336" fontSize="13" fontWeight="700">WICKED</text>
+        <circle cx="348" cy="154" r="12" fill="#f4f7fa" stroke="#24476e" strokeWidth="3" />
+        <text x="368" y="158" fill="#24476e" fontSize="12" fontWeight="700">DESERT CITIES</text>
+      </svg>
     </div>
   );
 }
@@ -55,39 +99,39 @@ export default function DashboardGrid() {
   const featured: FeaturedTile[] = [
     {
       id: "broadway-app",
-      title: "Broadway Grosses & Capacity Dashboard",
+      title: "Which Broadway Shows Command Pricing Power and Fill the Room?",
       platform: "Next.js App",
       description:
-        "Interactive weekly box office tracking, period-over-period comparisons, per-show extremes, and an optional production spotlight.",
+        "Weekly grosses, period-over-period deltas, per-show highs and lows, capacity rankings, and an optional show spotlight.",
       href: "/projects/broadway",
     },
+    ...(firstTableau
+      ? [
+          {
+            id: firstTableau.id,
+            title: firstTableau.questionTitle,
+            platform: "Tableau Public" as const,
+            description: firstTableau.description,
+            href: firstTableau.tableauUrl,
+            external: true,
+            imagePath: firstTableau.imagePath,
+          },
+        ]
+      : []),
+    ...(historyOfMusic && historyOfMusic.id !== firstTableau?.id
+      ? [
+          {
+            id: historyOfMusic.id,
+            title: historyOfMusic.questionTitle,
+            platform: "Tableau Public" as const,
+            description: historyOfMusic.description,
+            href: historyOfMusic.tableauUrl,
+            external: true,
+            imagePath: historyOfMusic.imagePath,
+          },
+        ]
+      : []),
   ];
-
-  if (firstTableau) {
-    featured.push({
-      id: firstTableau.id,
-      title: firstTableau.questionTitle,
-      platform: "Tableau Public",
-      description: firstTableau.description,
-      href: firstTableau.tableauUrl,
-      external: true,
-      imagePath: firstTableau.imagePath,
-    });
-  }
-
-  if (historyOfMusic && historyOfMusic.id !== firstTableau?.id) {
-    featured.push({
-      id: historyOfMusic.id,
-      title: historyOfMusic.questionTitle,
-      platform: "Tableau Public",
-      description: historyOfMusic.description,
-      href: historyOfMusic.tableauUrl,
-      external: true,
-      imagePath: historyOfMusic.imagePath,
-    });
-  }
-
-  const totalCount = safeDashboards.length + 1;
 
   return (
     <section
@@ -101,7 +145,7 @@ export default function DashboardGrid() {
             href="/projects"
             className="text-base font-bold underline text-[#2b3bd6] shrink-0"
           >
-            View all Visualizations ({totalCount})
+            View all Visualizations ({safeDashboards.length + 1})
           </Link>
         </div>
 
