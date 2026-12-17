@@ -74,7 +74,11 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
     return snapshot.shows.filter((s) => {
       if (typeFilter !== "All" && s.type !== typeFilter) return false;
       if (s.capacityPct < minCapacity) return false;
-      if (q && !s.show.toLowerCase().includes(q) && !s.theatre.toLowerCase().includes(q)) {
+      if (
+        q &&
+        !s.show.toLowerCase().includes(q) &&
+        !s.theatre.toLowerCase().includes(q)
+      ) {
         return false;
       }
       return true;
@@ -85,14 +89,14 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
     const list = [...filteredShows].sort((a, b) =>
       sortOrder === "desc" ? b.attendance - a.attendance : a.attendance - b.attendance
     );
-    return showAllRows ? list : list.slice(0, 10);
+    return showAllRows ? list : list.slice(0, 7);
   }, [filteredShows, sortOrder, showAllRows]);
 
   const priceRanked = useMemo(() => {
     const list = [...filteredShows].sort((a, b) =>
       sortOrder === "desc" ? b.avgTicket - a.avgTicket : a.avgTicket - b.avgTicket
     );
-    return showAllRows ? list : list.slice(0, 10);
+    return showAllRows ? list : list.slice(0, 7);
   }, [filteredShows, sortOrder, showAllRows]);
 
   const activeShow =
@@ -174,50 +178,20 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
     };
   }, [filteredShows, snapshot.shows]);
 
-  const marketStats = useMemo(() => {
-    const sortedGross = [...snapshot.shows].sort((a, b) => b.gross - a.gross);
-    const top5Gross = sortedGross.slice(0, 5).reduce((sum, s) => sum + s.gross, 0);
-    const top5Share =
-      snapshot.summary.totalGross > 0
-        ? (top5Gross / snapshot.summary.totalGross) * 100
-        : 0;
-    const soldOutCount = snapshot.shows.filter((s) => s.capacityPct >= 98).length;
-    const medianTicket = (() => {
-      const prices = [...snapshot.shows].map((s) => s.avgTicket).sort((a, b) => a - b);
-      if (prices.length === 0) return 0;
-      const mid = Math.floor(prices.length / 2);
-      return prices.length % 2 === 0 ? (prices[mid - 1] + prices[mid]) / 2 : prices[mid];
-    })();
-
-    return { top5Share, soldOutCount, medianTicket };
-  }, [snapshot]);
-
-  const typeBreakdown = useMemo(() => {
-    const groups = new Map<string, { count: number; gross: number; attendance: number }>();
-    for (const s of snapshot.shows) {
-      const cur = groups.get(s.type) ?? { count: 0, gross: 0, attendance: 0 };
-      cur.count += 1;
-      cur.gross += s.gross;
-      cur.attendance += s.attendance;
-      groups.set(s.type, cur);
-    }
-    const totalGross = Math.max(1, snapshot.summary.totalGross);
-    return Array.from(groups.entries())
-      .map(([type, stats]) => ({
-        type,
-        ...stats,
-        grossShare: (stats.gross / totalGross) * 100,
-      }))
-      .sort((a, b) => b.gross - a.gross);
+  const medianTicket = useMemo(() => {
+    const prices = [...snapshot.shows].map((s) => s.avgTicket).sort((a, b) => a - b);
+    if (prices.length === 0) return 0;
+    const mid = Math.floor(prices.length / 2);
+    return prices.length % 2 === 0 ? (prices[mid - 1] + prices[mid]) / 2 : prices[mid];
   }, [snapshot]);
 
   const scatter = useMemo(() => {
-    const width = 680;
-    const height = 330;
-    const padL = 66;
-    const padR = 26;
-    const padT = 24;
-    const padB = 46;
+    const width = 720;
+    const height = 270;
+    const padL = 72;
+    const padR = 28;
+    const padT = 22;
+    const padB = 42;
 
     const source = filteredShows.length > 0 ? filteredShows : snapshot.shows;
     const attendees = source.map((s) => s.attendance);
@@ -258,7 +232,7 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
       b: { x1: number; y1: number; x2: number; y2: number }
     ) => !(a.x2 < b.x1 || a.x1 > b.x2 || a.y2 < b.y1 || a.y1 > b.y2);
 
-    const maxAutoLabels = showAllScatterLabels ? points.length : 8;
+    const maxAutoLabels = showAllScatterLabels ? points.length : 7;
     let placedCount = 0;
 
     for (const p of priority) {
@@ -266,28 +240,28 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
         p.show.slug === hovered?.show.slug || p.show.slug === selectedSlug;
       if (!isPinned && placedCount >= maxAutoLabels) continue;
 
-      const text = p.show.show.length > 20 ? `${p.show.show.slice(0, 19)}…` : p.show.show;
-      const estW = Math.max(40, text.length * 6.2);
-      const estH = 13;
+      const text = p.show.show.length > 22 ? `${p.show.show.slice(0, 21)}…` : p.show.show;
+      const estW = Math.max(46, text.length * 6.8);
+      const estH = 14;
 
       const candidates = [
         {
-          x: p.x + 8,
+          x: p.x + 10,
           y: p.y - 6,
           anchor: "start" as const,
-          box: { x1: p.x + 8, y1: p.y - 6 - estH, x2: p.x + 8 + estW, y2: p.y - 2 },
+          box: { x1: p.x + 10, y1: p.y - 6 - estH, x2: p.x + 10 + estW, y2: p.y - 2 },
         },
         {
-          x: p.x - 8,
+          x: p.x - 10,
           y: p.y - 6,
           anchor: "end" as const,
-          box: { x1: p.x - 8 - estW, y1: p.y - 6 - estH, x2: p.x - 8, y2: p.y - 2 },
+          box: { x1: p.x - 10 - estW, y1: p.y - 6 - estH, x2: p.x - 10, y2: p.y - 2 },
         },
         {
-          x: p.x + 8,
-          y: p.y + 15,
+          x: p.x + 10,
+          y: p.y + 16,
           anchor: "start" as const,
-          box: { x1: p.x + 8, y1: p.y + 2, x2: p.x + 8 + estW, y2: p.y + 17 },
+          box: { x1: p.x + 10, y1: p.y + 3, x2: p.x + 10 + estW, y2: p.y + 18 },
         },
       ];
 
@@ -310,7 +284,7 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
     const medianY =
       height -
       padB -
-      ((marketStats.medianTicket - minPrice) / priceSpan) * (height - padT - padB);
+      ((medianTicket - minPrice) / priceSpan) * (height - padT - padB);
 
     const maxGross = Math.max(1, ...source.map((s) => s.gross));
 
@@ -330,21 +304,28 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
       labelMap,
       maxGross,
     };
-  }, [filteredShows, snapshot.shows, hovered?.show.slug, selectedSlug, showAllScatterLabels, marketStats.medianTicket]);
+  }, [
+    filteredShows,
+    snapshot.shows,
+    hovered?.show.slug,
+    selectedSlug,
+    showAllScatterLabels,
+    medianTicket,
+  ]);
 
   const maxAttendanceMetric = Math.max(1, ...filteredShows.map((s) => s.attendance));
   const maxPriceMetric = Math.max(1, ...filteredShows.map((s) => s.avgTicket));
 
   return (
-    <div className="relative grid gap-6 lg:grid-cols-12">
-      {/* LEFT COLUMN: Navy + Maroon Editorial Rail */}
-      <aside className="flex flex-col gap-5 lg:col-span-4">
+    <div className="relative grid gap-7 lg:grid-cols-12 items-start">
+      {/* LEFT RAIL: Compact, high-legibility controls + active show + blotter */}
+      <aside className="min-w-0 space-y-5 lg:col-span-4 lg:sticky lg:top-6">
         <section
           className="border border-[#101b36]/20 border-t-4 p-5"
           style={{ borderTopColor: NAVY, backgroundColor: SURFACE_BLUE }}
         >
-          <div className="flex items-center justify-between border-b border-[#101b36]/15 pb-2.5">
-            <h2 className="text-base font-bold tracking-tight" style={{ color: NAVY }}>
+          <div className="flex items-center justify-between gap-3 border-b border-[#101b36]/15 pb-3">
+            <h2 className="text-lg font-bold tracking-tight" style={{ color: NAVY }}>
               Controls &amp; Filters
             </h2>
             <button
@@ -355,36 +336,33 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
                 setMinCapacity(0);
                 setSortOrder("desc");
               }}
-              className="text-xs font-semibold underline underline-offset-2"
+              className="shrink-0 text-sm font-semibold underline underline-offset-2"
               style={{ color: MAROON }}
             >
-              Reset all
+              Reset
             </button>
           </div>
-          <p className="mt-2 text-xs leading-relaxed text-slate-600">
-            Slice KPIs, per-show highs/lows, scatter plot, and rankings by week, type, or capacity floor.
-          </p>
 
-          <div className="mt-4 space-y-4">
+          <div className="mt-4 space-y-4 text-sm">
             <div>
-              <label className="block text-xs font-bold" style={{ color: NAVY }}>
+              <label className="block font-semibold" style={{ color: NAVY }}>
                 Reporting Week
               </label>
               <select
                 value={snapshot.weekEnding}
                 onChange={(e) => setSelectedWeek(e.target.value)}
-                className="mt-1.5 w-full border border-[#101b36]/25 bg-white px-3 py-2 text-xs font-medium text-[#101b36] focus:border-[#6e2336] focus:outline-none"
+                className="mt-1.5 w-full border border-[#101b36]/25 bg-white px-3 py-2 text-sm font-medium text-[#101b36] focus:border-[#6e2336] focus:outline-none"
               >
                 {snapshots.map((s) => (
                   <option key={s.weekEnding} value={s.weekEnding}>
-                    Week ending {s.weekEnding} (Wk #{s.weekNumber})
+                    {s.weekEnding} (Wk #{s.weekNumber})
                   </option>
                 ))}
               </select>
             </div>
 
             <div>
-              <label className="block text-xs font-bold" style={{ color: NAVY }}>
+              <label className="block font-semibold" style={{ color: NAVY }}>
                 Search Show or Theatre
               </label>
               <input
@@ -392,15 +370,15 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Hamilton, Imperial, Wicked..."
-                className="mt-1.5 w-full border border-[#101b36]/25 bg-white px-3 py-2 text-xs text-[#101b36] placeholder:text-slate-400 focus:border-[#6e2336] focus:outline-none"
+                className="mt-1.5 w-full border border-[#101b36]/25 bg-white px-3 py-2 text-sm text-[#101b36] placeholder:text-slate-400 focus:border-[#6e2336] focus:outline-none"
               />
             </div>
 
             <div>
-              <span className="block text-xs font-bold" style={{ color: NAVY }}>
+              <span className="block font-semibold" style={{ color: NAVY }}>
                 Production Type
               </span>
-              <div className="mt-1.5 grid grid-cols-2 gap-1.5">
+              <div className="mt-1.5 grid grid-cols-2 gap-2">
                 {availableTypes.map((t) => {
                   const active = typeFilter === t;
                   return (
@@ -408,7 +386,7 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
                       key={t}
                       type="button"
                       onClick={() => setTypeFilter(t)}
-                      className="border px-2.5 py-2 text-xs font-semibold transition"
+                      className="border px-3 py-2 text-sm font-semibold transition whitespace-nowrap"
                       style={{
                         borderColor: active ? NAVY : "rgba(16, 27, 54, 0.22)",
                         backgroundColor: active ? NAVY : "#ffffff",
@@ -423,8 +401,8 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
             </div>
 
             <div>
-              <div className="flex items-center justify-between text-xs">
-                <label htmlFor="cap-slider" className="font-bold" style={{ color: NAVY }}>
+              <div className="flex items-center justify-between gap-2">
+                <label htmlFor="cap-slider" className="font-semibold" style={{ color: NAVY }}>
                   Minimum Capacity
                 </label>
                 <span className="font-bold tabular-nums" style={{ color: MAROON }}>
@@ -439,16 +417,16 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
                 step={5}
                 value={minCapacity}
                 onChange={(e) => setMinCapacity(Number(e.target.value))}
-                className="mt-1.5 w-full accent-[#6e2336]"
+                className="mt-2 w-full accent-[#6e2336]"
               />
             </div>
 
-            <div className="flex items-center justify-between border-t border-[#101b36]/15 pt-3 text-xs">
-              <span className="font-medium text-slate-600">Sort rankings</span>
+            <div className="flex items-center justify-between gap-3 border-t border-[#101b36]/15 pt-3.5">
+              <span className="text-slate-600">Ranking order</span>
               <button
                 type="button"
                 onClick={() => setSortOrder((o) => (o === "desc" ? "asc" : "desc"))}
-                className="border border-[#6e2336]/40 bg-white px-3 py-1.5 text-xs font-semibold"
+                className="shrink-0 border border-[#6e2336]/40 bg-white px-3 py-1.5 text-sm font-semibold whitespace-nowrap"
                 style={{ color: MAROON }}
               >
                 {sortOrder === "desc" ? "Highest first" : "Lowest first"}
@@ -457,73 +435,18 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
           </div>
         </section>
 
-        <section className="border border-[#101b36]/20 bg-white p-5">
-          <h2
-            className="border-l-4 pl-3 text-base font-bold"
-            style={{ borderColor: SLATE_BLUE, color: NAVY }}
-          >
-            Market Breadth &amp; Mix
-          </h2>
-          <dl className="mt-3.5 grid grid-cols-3 gap-2 text-center">
-            <div className="border border-[#101b36]/15 p-2.5" style={{ backgroundColor: MAROON_SOFT }}>
-              <dt className="text-xs font-medium text-slate-600">Top 5 Share</dt>
-              <dd className="mt-1 text-base font-bold tabular-nums" style={{ color: MAROON }}>
-                {marketStats.top5Share.toFixed(0)}%
-              </dd>
-            </div>
-            <div className="border border-[#101b36]/15 p-2.5" style={{ backgroundColor: SURFACE_BLUE }}>
-              <dt className="text-xs font-medium text-slate-600">98%+ Cap</dt>
-              <dd className="mt-1 text-base font-bold tabular-nums" style={{ color: NAVY }}>
-                {marketStats.soldOutCount}
-              </dd>
-            </div>
-            <div className="border border-[#101b36]/15 p-2.5" style={{ backgroundColor: SURFACE_BLUE }}>
-              <dt className="text-xs font-medium text-slate-600">Median Tix</dt>
-              <dd className="mt-1 text-base font-bold tabular-nums" style={{ color: NAVY }}>
-                {formatMoney(marketStats.medianTicket)}
-              </dd>
-            </div>
-          </dl>
-
-          <div className="mt-4 space-y-3 border-t border-[#101b36]/15 pt-3.5">
-            <p className="text-xs font-bold" style={{ color: NAVY }}>
-              Gross Share by Production Type
-            </p>
-            {typeBreakdown.map((g, idx) => (
-              <div key={g.type} className="space-y-1">
-                <div className="flex items-baseline justify-between text-xs">
-                  <span className="font-semibold text-[#101b36]">
-                    {g.type} <span className="font-normal text-slate-500">({g.count})</span>
-                  </span>
-                  <span className="tabular-nums text-slate-700">
-                    {formatMoney(g.gross)} · {g.grossShare.toFixed(0)}%
-                  </span>
-                </div>
-                <div className="h-2 w-full bg-[#101b36]/10">
-                  <div
-                    className="h-full"
-                    style={{
-                      width: `${Math.min(100, g.grossShare)}%`,
-                      backgroundColor: idx === 0 ? NAVY : MAROON,
-                    }}
-                  />
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-
+        {/* Active Show Inspector */}
         <section className="border border-[#101b36]/20 bg-white p-5">
           <div className="flex items-center justify-between gap-2">
             <h2
-              className="border-l-4 pl-3 text-base font-bold"
+              className="border-l-4 pl-3 text-lg font-bold"
               style={{ borderColor: MAROON, color: NAVY }}
             >
               Selected Production
             </h2>
             {activePick?.reviewTag && (
               <span
-                className="border px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider"
+                className="shrink-0 border px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap"
                 style={{ borderColor: MAROON, color: MAROON, backgroundColor: MAROON_SOFT }}
               >
                 {activePick.reviewTag}
@@ -531,72 +454,75 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
             )}
           </div>
           {activeShow ? (
-            <div className="mt-3 space-y-2.5">
+            <div className="mt-3.5 space-y-3">
               <div>
-                <h3 className="text-base font-bold" style={{ color: NAVY }}>
+                <h3 className="text-lg font-bold leading-snug" style={{ color: NAVY }}>
                   {activeShow.show}
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-sm text-slate-500">
                   {activeShow.theatre} · {activeShow.type}
                 </p>
               </div>
-              <dl className="grid grid-cols-2 gap-2.5 border-y border-[#101b36]/15 py-3 text-xs">
+              <dl className="grid grid-cols-2 gap-3 border-y border-[#101b36]/15 py-3 text-sm">
                 <div>
-                  <dt className="font-medium text-slate-500">Weekly Gross</dt>
-                  <dd className="mt-0.5 text-sm font-bold tabular-nums">{formatMoney(activeShow.gross)}</dd>
+                  <dt className="text-slate-500">Weekly Gross</dt>
+                  <dd className="mt-0.5 text-base font-bold tabular-nums" style={{ color: NAVY }}>
+                    {formatMoney(activeShow.gross)}
+                  </dd>
                 </div>
                 <div>
-                  <dt className="font-medium text-slate-500">Avg. Ticket</dt>
-                  <dd className="mt-0.5 text-sm font-bold tabular-nums">{formatMoney(activeShow.avgTicket)}</dd>
+                  <dt className="text-slate-500">Avg. Ticket</dt>
+                  <dd className="mt-0.5 text-base font-bold tabular-nums" style={{ color: NAVY }}>
+                    {formatMoney(activeShow.avgTicket)}
+                  </dd>
                 </div>
                 <div>
-                  <dt className="font-medium text-slate-500">Attendance</dt>
-                  <dd className="mt-0.5 text-sm font-bold tabular-nums">
+                  <dt className="text-slate-500">Attendance</dt>
+                  <dd className="mt-0.5 text-base font-bold tabular-nums" style={{ color: NAVY }}>
                     {activeShow.attendance.toLocaleString()}
                   </dd>
                 </div>
                 <div>
-                  <dt className="font-medium text-slate-500">Capacity</dt>
-                  <dd className="mt-0.5 text-sm font-bold tabular-nums">{activeShow.capacityPct}%</dd>
+                  <dt className="text-slate-500">Capacity</dt>
+                  <dd className="mt-0.5 text-base font-bold tabular-nums" style={{ color: MAROON }}>
+                    {activeShow.capacityPct}%
+                  </dd>
                 </div>
               </dl>
               {activePrevShow && (
-                <p className="text-xs tabular-nums text-slate-600">
+                <p className="text-sm tabular-nums text-slate-600">
                   vs. {prevSnapshot?.weekEnding}:{" "}
-                  {formatPctDelta(activeShow.gross, activePrevShow.gross) ?? "flat"} gross,{" "}
-                  {formatPctDelta(activeShow.avgTicket, activePrevShow.avgTicket) ?? "flat"} price
+                  {formatPctDelta(activeShow.gross, activePrevShow.gross) ?? "flat"} gross
                 </p>
               )}
               {activePick?.note && (
-                <p className="text-xs leading-relaxed text-slate-700">{activePick.note}</p>
+                <p className="text-sm leading-relaxed text-slate-700">{activePick.note}</p>
               )}
             </div>
           ) : null}
         </section>
 
-        <section className="flex-1 border border-[#101b36]/20 bg-white p-5">
+        {/* Blotter */}
+        <section className="border border-[#101b36]/20 bg-white p-5">
           <h2
-            className="border-l-4 pl-3 text-base font-bold"
+            className="border-l-4 pl-3 text-lg font-bold"
             style={{ borderColor: SLATE_BLUE, color: NAVY }}
           >
             Notes &amp; Blotter
           </h2>
-          <p className="mt-1 text-xs text-slate-500">
-            Source: <code style={{ color: MAROON }}>broadway-picks.json</code>
-          </p>
-          <ul className="mt-3.5 space-y-3">
+          <ul className="mt-3.5 space-y-3.5">
             {picks.blotter.map((entry) => (
               <li
                 key={entry.id}
                 className="border-t border-[#101b36]/15 pt-3 first:border-t-0 first:pt-0"
               >
-                <div className="flex items-center justify-between text-xs">
+                <div className="flex items-baseline justify-between gap-2 text-sm">
                   <span className="font-bold" style={{ color: MAROON }}>
                     {entry.tag}
                   </span>
-                  <span className="tabular-nums text-slate-500">{entry.date}</span>
+                  <span className="shrink-0 tabular-nums text-slate-500">{entry.date}</span>
                 </div>
-                <p className="mt-1 text-xs leading-relaxed text-slate-700">{entry.text}</p>
+                <p className="mt-1 text-sm leading-relaxed text-slate-700">{entry.text}</p>
               </li>
             ))}
           </ul>
@@ -605,24 +531,29 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
 
       {/* RIGHT WORKSPACE */}
       <div className="min-w-0 space-y-6 lg:col-span-8">
-        <section aria-label="Key performance indicators" className="space-y-3">
-          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#101b36]/20 pb-2">
-            <p className="text-xs font-medium text-slate-700">
-              Showing <strong className="font-bold" style={{ color: MAROON }}>{filteredShows.length}</strong>{" "}
-              of {snapshot.shows.length} productions for week ending{" "}
-              <strong className="font-bold" style={{ color: NAVY }}>{snapshot.weekEnding}</strong>.
+        {/* Main KPIs + Per-Show High/Low (2x2 on tablet/laptop, 4 across on xl) */}
+        <section aria-label="Key performance indicators" className="space-y-4">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#101b36]/20 pb-2.5">
+            <p className="text-sm font-medium text-slate-700">
+              <strong className="font-bold" style={{ color: MAROON }}>
+                {filteredShows.length}
+              </strong>{" "}
+              of {snapshot.shows.length} productions · Week ending{" "}
+              <strong className="font-bold" style={{ color: NAVY }}>
+                {snapshot.weekEnding}
+              </strong>
             </p>
-            <span className="text-xs text-slate-500">
+            <span className="text-sm text-slate-500">
               {kpis.hasPrev
-                ? `PoP baseline: ${prevSnapshot?.weekEnding}`
-                : "PoP baseline: add prior weekly snapshot for WoW deltas"}
+                ? `PoP: ${prevSnapshot?.weekEnding}`
+                : "Add prior snapshot for PoP deltas"}
             </span>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2">
             <KpiCard
               title="Total Box Office Gross"
-              subtitle="Sum of weekly ticket revenue"
+              subtitle="Sum of weekly ticket revenue across filtered shows"
               value={formatMoney(kpis.totalGross)}
               delta={kpis.grossDelta}
               accent={NAVY}
@@ -636,21 +567,21 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
             />
             <KpiCard
               title="Mean Seat Utilization"
-              subtitle="Unweighted % of theatre capacity"
+              subtitle="Unweighted average % of theatre capacity"
               value={`${kpis.avgCapacity.toFixed(1)}%`}
               delta={kpis.capacityDelta}
               accent={MAROON}
             />
             <KpiCard
               title="Implied Avg. Ticket"
-              subtitle="Gross divided by attendance"
+              subtitle="Total gross divided by total attendance"
               value={formatMoney(kpis.avgTicket)}
               delta={kpis.ticketDelta}
               accent={NAVY}
             />
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2">
             <ExtremeCard
               metric="Gross High / Low"
               highShow={extremes.grossHigh}
@@ -682,37 +613,38 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
           </div>
         </section>
 
+        {/* Scatter Plot */}
         <section
-          className="border border-[#101b36]/20 border-t-2 bg-white p-5"
+          className="border border-[#101b36]/20 border-t-4 bg-white p-5"
           style={{ borderTopColor: MAROON }}
         >
           <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h2 className="text-base font-bold" style={{ color: NAVY }}>
-                Demand vs. Pricing Power (Attendance × Avg. Ticket)
+            <div className="min-w-0">
+              <h2 className="text-lg font-bold" style={{ color: NAVY }}>
+                Demand vs. Pricing Power
               </h2>
-              <p className="mt-1 text-xs text-slate-500">
-                Bubble area reflects weekly gross; dashed maroon line marks median ticket price ({formatMoney(marketStats.medianTicket)}). Hover for details; click to pin.
+              <p className="mt-1 text-sm text-slate-600">
+                Bubble size = gross; dashed line = median ticket ({formatMoney(medianTicket)}). Hover for details; click to pin.
               </p>
             </div>
             <button
               type="button"
               onClick={() => setShowAllScatterLabels((v) => !v)}
-              className="border px-3 py-1.5 text-xs font-semibold"
+              className="shrink-0 border px-3.5 py-2 text-sm font-semibold whitespace-nowrap"
               style={{
                 borderColor: "rgba(16, 27, 54, 0.25)",
                 backgroundColor: SURFACE_BLUE,
                 color: NAVY,
               }}
             >
-              {showAllScatterLabels ? "Top non-overlapping labels" : "Attempt all labels"}
+              {showAllScatterLabels ? "Top labels only" : "Attempt all labels"}
             </button>
           </div>
 
-          <div className="mt-3 overflow-x-auto">
+          <div className="mt-4 overflow-x-auto">
             <svg
               viewBox={`0 0 ${scatter.width} ${scatter.height}`}
-              className="h-auto w-full min-w-[520px] select-none"
+              className="h-auto w-full min-w-[560px] select-none"
               role="img"
               aria-label="Scatter plot comparing attendance and average ticket price"
               onMouseLeave={() => setHovered(null)}
@@ -723,8 +655,8 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
                 x2={scatter.width - scatter.padR}
                 y2={scatter.medianY}
                 stroke={MAROON}
-                strokeOpacity={0.45}
-                strokeDasharray="4 4"
+                strokeOpacity={0.5}
+                strokeDasharray="5 4"
               />
               <line
                 x1={scatter.padL}
@@ -732,7 +664,7 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
                 x2={scatter.width - scatter.padR}
                 y2={scatter.height - scatter.padB}
                 stroke={NAVY}
-                strokeOpacity={0.45}
+                strokeOpacity={0.5}
               />
               <line
                 x1={scatter.padL}
@@ -740,17 +672,17 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
                 x2={scatter.padL}
                 y2={scatter.height - scatter.padB}
                 stroke={NAVY}
-                strokeOpacity={0.45}
+                strokeOpacity={0.5}
               />
 
-              <text x={scatter.padL} y={scatter.height - 12} className="fill-slate-500 text-[11px] tabular-nums">
+              <text x={scatter.padL} y={scatter.height - 12} className="fill-slate-600 text-xs tabular-nums">
                 {scatter.minAtt.toLocaleString()} att
               </text>
               <text
                 x={(scatter.padL + scatter.width - scatter.padR) / 2}
                 y={scatter.height - 12}
                 textAnchor="middle"
-                className="text-[11px] font-semibold"
+                className="text-xs font-semibold"
                 fill={NAVY}
               >
                 Weekly Attendance →
@@ -759,19 +691,19 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
                 x={scatter.width - scatter.padR}
                 y={scatter.height - 12}
                 textAnchor="end"
-                className="fill-slate-500 text-[11px] tabular-nums"
+                className="fill-slate-600 text-xs tabular-nums"
               >
                 {scatter.maxAtt.toLocaleString()} att
               </text>
 
-              <text x={scatter.padL - 8} y={scatter.padT + 6} textAnchor="end" className="fill-slate-500 text-[11px] tabular-nums">
+              <text x={scatter.padL - 10} y={scatter.padT + 8} textAnchor="end" className="fill-slate-600 text-xs tabular-nums">
                 {formatMoney(scatter.maxPrice)}
               </text>
               <text
-                x={scatter.padL - 8}
+                x={scatter.padL - 10}
                 y={scatter.height - scatter.padB}
                 textAnchor="end"
-                className="fill-slate-500 text-[11px] tabular-nums"
+                className="fill-slate-600 text-xs tabular-nums"
               >
                 {formatMoney(scatter.minPrice)}
               </text>
@@ -779,7 +711,7 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
               {scatter.points.map(({ show, x, y }) => {
                 const isSelected = show.slug === selectedSlug;
                 const isHovered = show.slug === hovered?.show.slug;
-                const radius = 3.5 + Math.sqrt(show.gross / scatter.maxGross) * 5.5;
+                const radius = 4 + Math.sqrt(show.gross / scatter.maxGross) * 6;
                 const label = scatter.labelMap.get(show.slug);
 
                 return (
@@ -797,21 +729,21 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
                     <circle
                       cx={x}
                       cy={y}
-                      r={isHovered || isSelected ? radius + 1.5 : radius}
+                      r={isHovered || isSelected ? radius + 2 : radius}
                       fill={isHovered || isSelected ? MAROON : SURFACE_BLUE}
                       stroke={isHovered || isSelected ? NAVY : SLATE_BLUE}
-                      strokeWidth={isHovered || isSelected ? 2 : 1.35}
+                      strokeWidth={isHovered || isSelected ? 2.2 : 1.5}
                     />
                     {label && (
                       <text
                         x={label.x}
                         y={label.y}
                         textAnchor={label.anchor}
-                        className="text-[10.5px] tabular-nums"
-                        fill={isHovered || isSelected ? MAROON : "#334155"}
+                        className="text-xs tabular-nums"
+                        fill={isHovered || isSelected ? MAROON : "#1e293b"}
                         fontWeight={isHovered || isSelected ? 700 : 500}
                       >
-                        {show.show.length > 20 ? `${show.show.slice(0, 19)}…` : show.show}
+                        {show.show.length > 22 ? `${show.show.slice(0, 21)}…` : show.show}
                       </text>
                     )}
                   </g>
@@ -821,10 +753,11 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
           </div>
         </section>
 
-        <div className="grid gap-6 md:grid-cols-2">
+        {/* Rankings */}
+        <div className="grid gap-6 xl:grid-cols-2">
           <RankingTable
             title="Attendance Ranking"
-            subtitle="Click any row to inspect in the left column."
+            subtitle="Click a row to pin in the left inspector."
             rows={attendanceRanked}
             selectedSlug={activeShow?.slug ?? null}
             onSelect={setSelectedSlug}
@@ -834,7 +767,7 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
             barColor={SLATE_BLUE}
           />
           <RankingTable
-            title="Average Ticket Price Ranking"
+            title="Average Ticket Price"
             subtitle="Implied weekly yield per attendee."
             rows={priceRanked}
             selectedSlug={activeShow?.slug ?? null}
@@ -846,41 +779,42 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
           />
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#101b36]/15 pt-3 text-xs text-slate-600">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#101b36]/15 pt-3.5 text-sm text-slate-600">
           <span>
             {showAllRows
               ? `Showing all ${filteredShows.length} matching productions.`
-              : `Showing top ${Math.min(10, filteredShows.length)} of ${filteredShows.length} matching productions.`}
+              : `Showing top ${Math.min(7, filteredShows.length)} of ${filteredShows.length} productions.`}
           </span>
-          {filteredShows.length > 10 && (
+          {filteredShows.length > 7 && (
             <button
               type="button"
               onClick={() => setShowAllRows((v) => !v)}
               className="font-semibold underline underline-offset-2"
               style={{ color: MAROON }}
             >
-              {showAllRows ? "Collapse to Top 10" : `Expand all ${filteredShows.length} rows`}
+              {showAllRows ? "Collapse to Top 7" : `Show all ${filteredShows.length}`}
             </button>
           )}
         </div>
       </div>
 
+      {/* Hover Tooltip */}
       {hovered && (
         <div
-          className="pointer-events-none fixed z-50 w-64 border bg-white p-3 text-xs shadow-md"
+          className="pointer-events-none fixed z-50 w-72 border bg-white p-3.5 text-sm shadow-lg"
           style={{
             borderColor: NAVY,
-            left: Math.min(window.innerWidth - 272, hovered.clientX + 14),
-            top: Math.min(window.innerHeight - 135, hovered.clientY + 14),
+            left: Math.min(window.innerWidth - 304, hovered.clientX + 16),
+            top: Math.min(window.innerHeight - 150, hovered.clientY + 16),
           }}
         >
-          <p className="text-sm font-bold" style={{ color: MAROON }}>
+          <p className="font-bold leading-snug" style={{ color: MAROON }}>
             {hovered.show.show}
           </p>
           <p className="text-xs text-slate-500">
             {hovered.show.theatre} · {hovered.show.type}
           </p>
-          <div className="mt-2 grid grid-cols-2 gap-1.5 border-t border-[#101b36]/15 pt-2 tabular-nums">
+          <div className="mt-2.5 grid grid-cols-2 gap-1.5 border-t border-[#101b36]/15 pt-2.5 text-xs tabular-nums">
             <span>Gross: {formatMoney(hovered.show.gross)}</span>
             <span>Avg: {formatMoney(hovered.show.avgTicket)}</span>
             <span>Att: {hovered.show.attendance.toLocaleString()}</span>
@@ -907,16 +841,16 @@ function KpiCard({
 }) {
   return (
     <div
-      className="border border-[#101b36]/20 border-t-2 bg-white p-4"
+      className="min-w-0 border border-[#101b36]/20 border-t-4 bg-white p-5"
       style={{ borderTopColor: accent }}
     >
-      <p className="text-xs font-bold" style={{ color: accent }}>
+      <p className="text-sm font-bold" style={{ color: accent }}>
         {title}
       </p>
-      <p className="mt-1.5 text-2xl font-bold tracking-tight tabular-nums" style={{ color: NAVY }}>
+      <p className="mt-2 text-3xl font-bold tracking-tight tabular-nums" style={{ color: NAVY }}>
         {value}
       </p>
-      <p className="mt-1 text-xs tabular-nums text-slate-600">
+      <p className="mt-1.5 text-sm font-medium tabular-nums text-slate-700">
         {delta ?? "No prior snapshot"}
       </p>
       <p className="mt-1 text-xs text-slate-500">{subtitle}</p>
@@ -939,41 +873,37 @@ function ExtremeCard({
 }) {
   return (
     <div
-      className="border border-[#101b36]/15 p-3.5 text-xs"
+      className="min-w-0 border border-[#101b36]/15 p-4 text-sm"
       style={{ backgroundColor: SURFACE_BLUE }}
     >
       <p className="font-bold" style={{ color: NAVY }}>
         {metric}
       </p>
-      <div className="mt-2 space-y-1.5">
+      <div className="mt-2.5 space-y-2">
         {highShow && (
           <button
             type="button"
             onClick={() => onSelect(highShow.slug)}
-            className="block w-full text-left hover:underline"
+            className="flex w-full items-baseline justify-between gap-3 text-left hover:underline"
           >
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="truncate font-semibold text-[#101b36]">
-                High · {highShow.show}
-              </span>
-              <span className="shrink-0 font-bold tabular-nums" style={{ color: MAROON }}>
-                {formatVal(highShow)}
-              </span>
-            </div>
+            <span className="min-w-0 truncate font-semibold text-[#101b36]">
+              High · {highShow.show}
+            </span>
+            <span className="shrink-0 font-bold tabular-nums" style={{ color: MAROON }}>
+              {formatVal(highShow)}
+            </span>
           </button>
         )}
         {lowShow && (
           <button
             type="button"
             onClick={() => onSelect(lowShow.slug)}
-            className="block w-full text-left hover:underline"
+            className="flex w-full items-baseline justify-between gap-3 text-left hover:underline"
           >
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="truncate text-slate-600">Low · {lowShow.show}</span>
-              <span className="shrink-0 font-semibold tabular-nums text-slate-700">
-                {formatVal(lowShow)}
-              </span>
-            </div>
+            <span className="min-w-0 truncate text-slate-600">Low · {lowShow.show}</span>
+            <span className="shrink-0 font-semibold tabular-nums text-slate-700">
+              {formatVal(lowShow)}
+            </span>
           </button>
         )}
       </div>
@@ -1005,14 +935,14 @@ function RankingTable({
   return (
     <section className="min-w-0 border border-[#101b36]/20 bg-white p-5">
       <h2
-        className="border-l-4 pl-3 text-base font-bold"
+        className="border-l-4 pl-3 text-lg font-bold"
         style={{ borderColor: barColor, color: NAVY }}
       >
         {title}
       </h2>
-      <p className="mt-1 text-xs text-slate-500">{subtitle}</p>
+      <p className="mt-1 text-sm text-slate-500">{subtitle}</p>
 
-      <div className="mt-3.5 divide-y divide-[#101b36]/12">
+      <div className="mt-4 divide-y divide-[#101b36]/12">
         {rows.map((row, idx) => {
           const isSelected = row.slug === selectedSlug;
           return (
@@ -1020,7 +950,7 @@ function RankingTable({
               key={row.slug}
               type="button"
               onClick={() => onSelect(row.slug)}
-              className="block w-full py-2.5 text-left transition"
+              className="block w-full py-3 text-left transition"
               style={{
                 backgroundColor: isSelected ? MAROON_SOFT : "transparent",
                 marginLeft: isSelected ? "-0.5rem" : undefined,
@@ -1029,20 +959,20 @@ function RankingTable({
                 paddingRight: isSelected ? "0.5rem" : undefined,
               }}
             >
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="truncate text-xs font-semibold" style={{ color: NAVY }}>
-                  <span className="mr-1.5 font-bold tabular-nums" style={{ color: MAROON }}>
+              <div className="flex items-baseline justify-between gap-3 text-sm">
+                <span className="min-w-0 truncate font-semibold" style={{ color: NAVY }}>
+                  <span className="mr-2 font-bold tabular-nums" style={{ color: MAROON }}>
                     {idx + 1}.
                   </span>
                   {row.show}
                 </span>
-                <span className="shrink-0 text-xs font-bold tabular-nums" style={{ color: NAVY }}>
+                <span className="shrink-0 font-bold tabular-nums" style={{ color: NAVY }}>
                   {valueText(row)}
                 </span>
               </div>
-              <div className="mt-1 flex items-center justify-between gap-3 text-xs text-slate-500">
-                <span className="truncate">{metaText(row)}</span>
-                <span className="h-1.5 w-16 shrink-0 bg-[#101b36]/10">
+              <div className="mt-1.5 flex items-center justify-between gap-3 text-xs text-slate-500">
+                <span className="min-w-0 truncate">{metaText(row)}</span>
+                <span className="h-2 w-20 shrink-0 bg-[#101b36]/10">
                   <span
                     className="block h-full"
                     style={{
