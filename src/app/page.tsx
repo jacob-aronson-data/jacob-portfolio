@@ -11,8 +11,10 @@ export default function HomePage() {
     <>
       <Navbar />
       <main className="flex-1">
-        <HeroCanvas recentPosts={recentPosts} />
-        <DashboardGrid />
+        <div className="[&>section]:py-6 sm:[&>section]:py-8">
+          <HeroCanvas recentPosts={recentPosts} />
+          <DashboardGrid />
+        </div>
         <AboutSection />
       </main>
       <Footer />

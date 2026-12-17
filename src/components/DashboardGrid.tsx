@@ -136,27 +136,29 @@ export default function DashboardGrid() {
   return (
     <section
       id="projects"
-      className="w-full bg-[#f2f4fb] text-[#171a3d] pt-12 pb-20 sm:pt-16 sm:pb-24"
+      className="w-full bg-[#f2f4fb] text-[#171a3d] pt-6 pb-10 sm:pt-8 sm:pb-12"
     >
-      <div className="w-full px-6 md:px-12 space-y-8">
+      <div className="w-full px-6 md:px-12 space-y-5">
         <div className="flex items-baseline justify-between gap-4">
-          <h2 className="text-[2.25rem] sm:text-[3rem]">Data Projects</h2>
+          <h2 className="text-[1.75rem] sm:text-[2.25rem] leading-tight">
+            Data Projects
+          </h2>
           <Link
             href="/projects"
-            className="text-base font-bold underline text-[#2b3bd6] shrink-0"
+            className="text-sm sm:text-base font-bold underline text-[#2b3bd6] shrink-0"
           >
             View all Visualizations ({safeDashboards.length + 1})
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-10 items-start">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 items-start">
           {featured.map((item) => (
-            <article key={item.id} className="space-y-4">
+            <article key={item.id} className="space-y-2.5">
               <Link
                 href={item.href}
                 target={item.external ? "_blank" : undefined}
                 rel={item.external ? "noopener noreferrer" : undefined}
-                className="block relative aspect-[16/10] w-full overflow-hidden bg-white border-2 border-[#171a3d]/12 hover:border-[#6e2336] transition"
+                className="block relative aspect-[16/9] w-full overflow-hidden bg-white border-2 border-[#171a3d]/12 hover:border-[#6e2336] transition"
               >
                 {item.imagePath ? (
                   <Image
@@ -171,13 +173,17 @@ export default function DashboardGrid() {
                 )}
               </Link>
 
-              <div className="space-y-2">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#6e2336]">
+              <div className="space-y-1">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#6e2336]">
                   {item.platform}
                 </p>
-                <h3 className="text-[1.4rem] leading-tight">{item.title}</h3>
-                <p className="text-[1rem] text-[#171a3d]/85">{item.description}</p>
-                <p className="pt-0.5">
+                <h3 className="text-[1.15rem] sm:text-[1.25rem] leading-snug">
+                  {item.title}
+                </h3>
+                <p className="text-sm text-[#171a3d]/85 line-clamp-2">
+                  {item.description}
+                </p>
+                <p className="pt-0.5 text-sm">
                   {item.external ? (
                     <a
                       href={item.href}
