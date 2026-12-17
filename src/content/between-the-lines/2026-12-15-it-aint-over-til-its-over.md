@@ -64,6 +64,11 @@ With those two fields calculated, we can plot the minute-by-minute scoring progr
   </iframe>
 </div>
 
+This method is well suited for some situations, like a massive lead taken in the first quarter (for example, **2008_15_WAS_CIN**), but does not hold for back and forth games where a lead grows and shrinks throughout the game, all within single digits (like **2008_17_DEN_SD**). This led me to the next metric for a game being "over"; maybe it's not about who is leading at a given point in time, but when a team goes beyond the ability for the trailing team to make a comeback.
+
+## 3. The Unsurpassable Score
+
+The "unsurpassable score" is defined as the total points scored by the losing team over the course of the game, plus one -- the number of points that would theoretically guarantee a win all along (theoretically -- the real data generating process of an NFL game is very random and self-dependent). This feels like it may be a more compelling metric for overness.
 [Analysis]
 
 ## 3. `nflfastR` Win Probability Model
