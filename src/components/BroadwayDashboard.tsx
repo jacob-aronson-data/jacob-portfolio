@@ -309,13 +309,13 @@ export default function BroadwayDashboard({ snapshots, picks }: Props) {
             />
             <MomentumCard
               label="Price Jump"
-              show={momentum.priceJump?.show}
+              show={momentum.priceJump?.show.show}
               value={formatSignedMoney(momentum.priceJump?.delta)}
               positive
             />
             <MomentumCard
               label="Price Drop"
-              show={momentum.priceDrop?.show}
+              show={momentum.priceDrop?.show.show}
               value={formatSignedMoney(momentum.priceDrop?.delta)}
             />
           </div>
