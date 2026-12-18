@@ -11,21 +11,25 @@ export default function BroadwayPage() {
   const picks = getBroadwayPicks();
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-      <div className="mb-8 space-y-2">
-        <p className="text-xs font-medium uppercase tracking-wider text-neutral-500">
-          Projects · Broadway Analytics
-        </p>
-        <h1 className="text-3xl font-bold tracking-tight text-neutral-900 dark:text-neutral-100">
-          Broadway Grosses &amp; Capacity Dashboard
-        </h1>
-        <p className="max-w-3xl text-sm text-neutral-600 dark:text-neutral-400">
-          Weekly box office performance, attendance, capacity utilization, and
-          editorial picks for Broadway productions.
-        </p>
-      </div>
-
-      <BroadwayDashboard snapshots={snapshots} picks={picks} />
+    <main className="w-full max-w-none px-4 py-5 sm:px-6 lg:px-8">
+      <BroadwayDashboard
+        snapshots={snapshots}
+        picks={picks}
+        header={
+          <div className="space-y-1">
+            <p className="text-[11px] font-medium uppercase tracking-wider text-neutral-500">
+              Projects · Broadway Analytics
+            </p>
+            <h1 className="text-2xl font-black tracking-tight text-neutral-900 sm:text-3xl">
+              Broadway Grosses &amp; Capacity Dashboard
+            </h1>
+            <p className="max-w-md text-xs text-neutral-600 sm:text-sm">
+              Weekly box office performance, attendance, capacity utilization, and
+              editorial picks.
+            </p>
+          </div>
+        }
+      />
     </main>
   );
 }

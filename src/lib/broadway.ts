@@ -68,7 +68,10 @@ export function getBroadwaySnapshot(weekEnding: string): BroadwaySnapshot {
 
 export function getAllBroadwaySnapshots(): BroadwaySnapshot[] {
   const idx = getBroadwayIndex();
-  return idx.weeks.map((week) => getBroadwaySnapshot(week));
+  const uniqueWeeks = Array.from(new Set(idx.weeks)).sort((a, b) =>
+    b.localeCompare(a)
+  );
+  return uniqueWeeks.map((week) => getBroadwaySnapshot(week));
 }
 
 export function getBroadwayPicks(): BroadwayPicksData {

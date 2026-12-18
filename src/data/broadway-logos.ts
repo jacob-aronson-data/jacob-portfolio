@@ -11,6 +11,18 @@ const ALIASES: Record<string, string> = {
   "operation-mincemeat": "micemeat-2025",
   "the-outsiders": "outsiders1000",
   "much-ado-about-nothing": "much-a-do-about-nothing-1000",
+  "and-juliet": "and-juliet-2025",
+  "dolly-a-true-original-musical": "dolly-1000",
+  "the-great-gatsby": "great-gatsby-2025",
+  "gatsby": "great-gatsby-2025",
+  "its-a-wonderful-life": "wonderful-life-oct-2026",
+  "it-s-a-wonderful-life": "wonderful-life-oct-2026",
+  "stranger-things": "stranger-things-first-shadow-2026-update",
+  "stranger-things-the-first-shadow": "stranger-things-first-shadow-2026-update",
+  "six": "six-nov-2026-1000",
+  "blue-man-group": "blue-man-holiday",
+  "the-rocky-horror-show": "rocky-horror-2025-1000",
+  "rocky-horror": "rocky-horror-2025-1000",
 };
 
 function normalizeSlug(title: string): string {

@@ -1,0 +1,375 @@
+{
+  "weekEnding": "2026-12-06",
+  "weekNumber": 28,
+  "updatedAt": "2026-12-18T20:49:25.701Z",
+  "sourceUrl": "https://playbill.com/grosses?week=2026-12-06",
+  "summary": {
+    "totalGross": 42477193,
+    "totalAttendance": 42898,
+    "showsCount": 36,
+    "capacityPct": 88.55,
+    "avgTicket": 990
+  },
+  "shows": [
+    {
+      "slug": "and-juliet",
+      "show": "& Juliet",
+      "type": "Musical",
+      "theatre": "Stephen Sondheim Theatre",
+      "gross": 1079519,
+      "attendance": 1026,
+      "capacityPct": 95.97,
+      "avgTicket": 137
+    },
+    {
+      "slug": "860",
+      "show": "860",
+      "type": "Musical",
+      "theatre": "Imperial Theatre",
+      "gross": 1652639,
+      "attendance": 1442,
+      "capacityPct": 99.64,
+      "avgTicket": 164
+    },
+    {
+      "slug": "aladdin",
+      "show": "Aladdin",
+      "type": "Musical",
+      "theatre": "New Amsterdam Theatre",
+      "gross": 1405031,
+      "attendance": 1727,
+      "capacityPct": 92.89,
+      "avgTicket": 109
+    },
+    {
+      "slug": "blue-man-group-a-new-holiday-surprise",
+      "show": "Blue Man Group \"A New Holiday Surprise\"",
+      "type": "Musical",
+      "theatre": "Lunt-Fontanne Theatre",
+      "gross": 469035,
+      "attendance": 1483,
+      "capacityPct": 50.02,
+      "avgTicket": 79
+    },
+    {
+      "slug": "the-book-of-mormon",
+      "show": "The Book of Mormon",
+      "type": "Musical",
+      "theatre": "Eugene O'Neill Theatre",
+      "gross": 1019841,
+      "attendance": 1066,
+      "capacityPct": 95,
+      "avgTicket": 126
+    },
+    {
+      "slug": "buena-vista-social-club",
+      "show": "Buena Vista Social Club",
+      "type": "Musical",
+      "theatre": "Gerald Schoenfeld Theatre",
+      "gross": 962303,
+      "attendance": 1049,
+      "capacityPct": 97.53,
+      "avgTicket": 118
+    },
+    {
+      "slug": "chicago",
+      "show": "Chicago",
+      "type": "Musical",
+      "theatre": "Ambassador Theatre",
+      "gross": 962146,
+      "attendance": 1080,
+      "capacityPct": 95.57,
+      "avgTicket": 117
+    },
+    {
+      "slug": "downstate",
+      "show": "Downstate",
+      "type": "Play",
+      "theatre": "Booth Theatre",
+      "gross": 348504,
+      "attendance": 754,
+      "capacityPct": 75.45,
+      "avgTicket": 77
+    },
+    {
+      "slug": "the-fantasticks",
+      "show": "The Fantasticks",
+      "type": "Play",
+      "theatre": "Helen Hayes Theatre",
+      "gross": 348476,
+      "attendance": 581,
+      "capacityPct": 89.87,
+      "avgTicket": 83
+    },
+    {
+      "slug": "a-few-good-men-2026",
+      "show": "A Few Good Men",
+      "type": "Play",
+      "theatre": "Vivian Beaumont Theater",
+      "gross": 1514972,
+      "attendance": 1103,
+      "capacityPct": 100,
+      "avgTicket": 172
+    },
+    {
+      "slug": "galileo",
+      "show": "Galileo",
+      "type": "Musical",
+      "theatre": "Sam S. Shubert Theatre",
+      "gross": 700295,
+      "attendance": 1368,
+      "capacityPct": 89.04,
+      "avgTicket": 72
+    },
+    {
+      "slug": "the-great-gatsby",
+      "show": "The Great Gatsby",
+      "type": "Musical",
+      "theatre": "Broadway Theatre",
+      "gross": 1312684,
+      "attendance": 1485,
+      "capacityPct": 95.19,
+      "avgTicket": 116
+    },
+    {
+      "slug": "hadestown",
+      "show": "Hadestown",
+      "type": "Musical",
+      "theatre": "Walter Kerr Theatre",
+      "gross": 962017,
+      "attendance": 918,
+      "capacityPct": 96.64,
+      "avgTicket": 136
+    },
+    {
+      "slug": "hamilton",
+      "show": "Hamilton",
+      "type": "Musical",
+      "theatre": "Richard Rodgers Theatre",
+      "gross": 3191215,
+      "attendance": 1324,
+      "capacityPct": 100.79,
+      "avgTicket": 299
+    },
+    {
+      "slug": "harry-potter-and-the-cursed-child",
+      "show": "Harry Potter and the Cursed Child",
+      "type": "Musical",
+      "theatre": "Lyric Theatre",
+      "gross": 2078602,
+      "attendance": 1622,
+      "capacityPct": 91.7,
+      "avgTicket": 175
+    },
+    {
+      "slug": "here-there-are-blueberries",
+      "show": "Here There Are Blueberries",
+      "type": "Play",
+      "theatre": "Ethel Barrymore Theatre",
+      "gross": 1044770,
+      "attendance": 1020,
+      "capacityPct": 98.76,
+      "avgTicket": 130
+    },
+    {
+      "slug": "inter-alia",
+      "show": "Inter Alia",
+      "type": "Play",
+      "theatre": "Music Box Theatre",
+      "gross": 900336,
+      "attendance": 993,
+      "capacityPct": 95.35,
+      "avgTicket": 119
+    },
+    {
+      "slug": "it-s-a-wonderful-life-a-live-radio-play",
+      "show": "It's a Wonderful Life: A Live Radio Play",
+      "type": "Play",
+      "theatre": "Broadhurst Theatre",
+      "gross": 793764,
+      "attendance": 1168,
+      "capacityPct": 74.9,
+      "avgTicket": 113
+    },
+    {
+      "slug": "just-in-time",
+      "show": "Just in Time",
+      "type": "Musical",
+      "theatre": "Circle in the Square Theatre",
+      "gross": 733615,
+      "attendance": 690,
+      "capacityPct": 89.31,
+      "avgTicket": 149
+    },
+    {
+      "slug": "the-lion-king",
+      "show": "The Lion King",
+      "type": "Musical",
+      "theatre": "Minskoff Theatre",
+      "gross": 2253772,
+      "attendance": 1696,
+      "capacityPct": 91.58,
+      "avgTicket": 181
+    },
+    {
+      "slug": "the-lost-boys",
+      "show": "The Lost Boys",
+      "type": "Musical",
+      "theatre": "Palace Theatre",
+      "gross": 1250325,
+      "attendance": 1562,
+      "capacityPct": 88.9,
+      "avgTicket": 113
+    },
+    {
+      "slug": "maybe-happy-ending",
+      "show": "Maybe Happy Ending",
+      "type": "Musical",
+      "theatre": "Belasco Theatre",
+      "gross": 725878,
+      "attendance": 973,
+      "capacityPct": 79.09,
+      "avgTicket": 118
+    },
+    {
+      "slug": "mj",
+      "show": "MJ The Musical",
+      "type": "Musical",
+      "theatre": "Neil Simon Theatre",
+      "gross": 1845352,
+      "attendance": 1387,
+      "capacityPct": 95.56,
+      "avgTicket": 174
+    },
+    {
+      "slug": "much-ado-about-nothing-2026",
+      "show": "Much Ado About Nothing",
+      "type": "Musical",
+      "theatre": "Winter Garden Theatre",
+      "gross": 2191720,
+      "attendance": 1503,
+      "capacityPct": 99.36,
+      "avgTicket": 183
+    },
+    {
+      "slug": "now-you-see-me-live",
+      "show": "Now You See Me Live",
+      "type": "Musical",
+      "theatre": "Al Hirschfeld Theatre",
+      "gross": 612731,
+      "attendance": 1386,
+      "capacityPct": 72.1,
+      "avgTicket": 77
+    },
+    {
+      "slug": "oh-mary",
+      "show": "Oh, Mary!",
+      "type": "Play",
+      "theatre": "Lyceum Theatre",
+      "gross": 1475024,
+      "attendance": 895,
+      "capacityPct": 98.42,
+      "avgTicket": 209
+    },
+    {
+      "slug": "operation-mincemeat-a-new-musical",
+      "show": "Operation Mincemeat",
+      "type": "Musical",
+      "theatre": "John Golden Theatre",
+      "gross": 764218,
+      "attendance": 790,
+      "capacityPct": 86.66,
+      "avgTicket": 140
+    },
+    {
+      "slug": "other-desert-cities-2026",
+      "show": "Other Desert Cities",
+      "type": "Play",
+      "theatre": "Hudson Theatre",
+      "gross": 2658083,
+      "attendance": 974,
+      "capacityPct": 100,
+      "avgTicket": 341
+    },
+    {
+      "slug": "the-outsiders",
+      "show": "The Outsiders",
+      "type": "Musical",
+      "theatre": "Bernard B. Jacobs Theatre",
+      "gross": 1009595,
+      "attendance": 1024,
+      "capacityPct": 89.87,
+      "avgTicket": 137
+    },
+    {
+      "slug": "paranormal-activity",
+      "show": "Paranormal Activity",
+      "type": "Play",
+      "theatre": "August Wilson Theatre",
+      "gross": 768858,
+      "attendance": 1181,
+      "capacityPct": 95.28,
+      "avgTicket": 85
+    },
+    {
+      "slug": "the-rocky-horror-show-2026",
+      "show": "The Rocky Horror Show",
+      "type": "Musical",
+      "theatre": "Studio 54",
+      "gross": 447351,
+      "attendance": 990,
+      "capacityPct": 63.98,
+      "avgTicket": 88
+    },
+    {
+      "slug": "schmigadoon",
+      "show": "Schmigadoon!",
+      "type": "Musical",
+      "theatre": "Nederlander Theatre",
+      "gross": 980901,
+      "attendance": 1157,
+      "capacityPct": 84.56,
+      "avgTicket": 125
+    },
+    {
+      "slug": "six-the-musical",
+      "show": "SIX: The Musical",
+      "type": "Musical",
+      "theatre": "Lena Horne Theatre",
+      "gross": 812302,
+      "attendance": 1031,
+      "capacityPct": 79.89,
+      "avgTicket": 123
+    },
+    {
+      "slug": "stranger-things-the-first-shadow",
+      "show": "Stranger Things: The First Shadow",
+      "type": "Play",
+      "theatre": "Marquis Theatre",
+      "gross": 894336,
+      "attendance": 1594,
+      "capacityPct": 64.64,
+      "avgTicket": 109
+    },
+    {
+      "slug": "wanted",
+      "show": "Wanted",
+      "type": "Play",
+      "theatre": "James Earl Jones Theatre",
+      "gross": 617195,
+      "attendance": 1049,
+      "capacityPct": 78.31,
+      "avgTicket": 94
+    },
+    {
+      "slug": "wicked",
+      "show": "Wicked",
+      "type": "Musical",
+      "theatre": "Gershwin Theatre",
+      "gross": 1689788,
+      "attendance": 1807,
+      "capacityPct": 96.02,
+      "avgTicket": 122
+    }
+  ]
+}
