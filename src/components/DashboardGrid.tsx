@@ -1,147 +1,115 @@
-import Image from "next/image";
+﻿import Image from "next/image";
 import Link from "next/link";
 import { DASHBOARDS } from "@/data/portfolio";
 
 interface FeaturedTile {
   id: string;
   title: string;
-  platform: "Next.js App" | "Tableau Public";
+  platform: "Spatial Research" | "Tableau Public";
   description: string;
   href: string;
   external?: boolean;
   imagePath?: string;
+  featured?: boolean;
 }
 
-function BroadwayThumbnail() {
-  const grossBars = [
-    { label: "HAMILTON", w: 312, active: true },
-    { label: "OTHER DESERT CITIES", w: 264, active: false },
-    { label: "MUCH ADO ABOUT NOTHING", w: 218, active: false },
-    { label: "CURSED CHILD", w: 212, active: false },
-    { label: "THE LION KING", w: 205, active: false },
-  ];
-
-  const ticketBars = [
-    { label: "OTHER DESERT CITIES", w: 280, active: false },
-    { label: "HAMILTON", w: 242, active: true },
-    { label: "OH, MARY!", w: 154, active: false },
-    { label: "MUCH ADO ABOUT NOTHING", w: 145, active: false },
-    { label: "MJ", w: 138, active: false },
-  ];
-
+function NycTreesThumbnail() {
   return (
     <div
-      className="relative h-full w-full overflow-hidden bg-[#f4f5f7] text-[#101b36]"
+      className="relative h-full w-full overflow-hidden bg-[#f4f7fa] text-[#101b36]"
       aria-hidden="true"
     >
       <svg viewBox="0 0 640 360" className="block h-full w-full">
-        <rect x="0" y="0" width="640" height="360" fill="#f4f5f7" />
-
-        {/* Slim filter bar */}
-        <rect x="18" y="16" width="604" height="34" fill="#ffffff" stroke="#101b36" strokeOpacity="0.14" />
-        <rect x="18" y="16" width="604" height="3" fill="#101b36" />
-        <rect x="32" y="26" width="68" height="14" fill="#101b36" />
-        <text x="66" y="37" textAnchor="middle" fill="#ffffff" fontSize="9.5" fontWeight="800">
-          ALL SHOWS
+        <rect x="0" y="0" width="640" height="360" fill="#f4f7fa" />
+        <rect x="0" y="0" width="640" height="52" fill="#101b36" />
+        <rect x="0" y="52" width="640" height="6" fill="#6e2336" />
+        <text
+          x="24"
+          y="34"
+          fill="#ffffff"
+          fontSize="18"
+          fontWeight="800"
+          letterSpacing="2"
+        >
+          NYC TREE STEWARDSHIP
         </text>
-        <rect x="110" y="26" width="54" height="14" fill="#f8f2f4" stroke="#6e2336" strokeOpacity="0.35" />
-        <text x="137" y="37" textAnchor="middle" fill="#6e2336" fontSize="9.5" fontWeight="700">
-          TOP 10
+        <text
+          x="616"
+          y="33"
+          textAnchor="end"
+          fill="#f3c6d0"
+          fontSize="12"
+          fontWeight="700"
+        >
+          MAIN FEATURE
         </text>
-        <text x="608" y="37" textAnchor="end" fill="#64748b" fontSize="9.5" fontWeight="700">
-          LINKED HIGHLIGHT
+
+        <rect
+          x="24"
+          y="78"
+          width="256"
+          height="258"
+          fill="#ffffff"
+          stroke="#101b36"
+          strokeOpacity="0.18"
+        />
+        <rect x="24" y="78" width="256" height="5" fill="#6e2336" />
+        <text x="40" y="112" fill="#64748b" fontSize="11" fontWeight="700">
+          TRACTS MODELED
+        </text>
+        <text x="40" y="148" fill="#101b36" fontSize="30" fontWeight="900">
+          1,976
+        </text>
+        <text x="40" y="188" fill="#64748b" fontSize="11" fontWeight="700">
+          MODEL 5 AIC
+        </text>
+        <text x="40" y="224" fill="#101b36" fontSize="26" fontWeight="900">
+          3,403,255
+        </text>
+        <rect
+          x="40"
+          y="252"
+          width="224"
+          height="64"
+          fill="#f8f2f4"
+          stroke="#6e2336"
+          strokeOpacity="0.3"
+        />
+        <text x="52" y="276" fill="#6e2336" fontSize="11" fontWeight="700">
+          KEY DRIVER
+        </text>
+        <text x="52" y="302" fill="#101b36" fontSize="13" fontWeight="700">
+          % Renters (+0.69)
         </text>
 
-        {/* Compact Best / Lowest strip */}
-        <rect x="18" y="60" width="194" height="54" fill="#ffffff" stroke="#101b36" strokeOpacity="0.14" />
-        <rect x="18" y="60" width="4" height="54" fill="#101b36" />
-        <text x="32" y="77" fill="#64748b" fontSize="8.5" fontWeight="800">GROSS · BEST</text>
-        <text x="32" y="95" fill="#101b36" fontSize="14" fontWeight="900">$3.23M</text>
-        <text x="32" y="109" fill="#6e2336" fontSize="8.5" fontWeight="700">LOW · $338K</text>
-
-        <rect x="223" y="60" width="194" height="54" fill="#ffffff" stroke="#101b36" strokeOpacity="0.14" />
-        <rect x="223" y="60" width="4" height="54" fill="#6e2336" />
-        <text x="237" y="77" fill="#64748b" fontSize="8.5" fontWeight="800">TICKET · BEST</text>
-        <text x="237" y="95" fill="#101b36" fontSize="14" fontWeight="900">$352</text>
-        <text x="237" y="109" fill="#6e2336" fontSize="8.5" fontWeight="700">LOW · $64</text>
-
-        <rect x="428" y="60" width="194" height="54" fill="#ffffff" stroke="#101b36" strokeOpacity="0.14" />
-        <rect x="428" y="60" width="4" height="54" fill="#101b36" />
-        <text x="442" y="77" fill="#64748b" fontSize="8.5" fontWeight="800">ROOM FILL · BEST</text>
-        <text x="442" y="95" fill="#101b36" fontSize="14" fontWeight="900">101%</text>
-        <text x="442" y="109" fill="#6e2336" fontSize="8.5" fontWeight="700">LOW · 0%</text>
-
-        {/* Left linked bar chart: Weekly Gross */}
-        <rect x="18" y="126" width="296" height="218" fill="#ffffff" stroke="#101b36" strokeOpacity="0.14" />
-        <text x="32" y="148" fill="#101b36" fontSize="12" fontWeight="900">
-          Weekly Gross
+        <rect
+          x="296"
+          y="78"
+          width="320"
+          height="258"
+          fill="#ffffff"
+          stroke="#101b36"
+          strokeOpacity="0.18"
+        />
+        <text x="316" y="110" fill="#101b36" fontSize="13" fontWeight="800">
+          ACS Tract Associations (Model 5)
         </text>
-        {grossBars.map((bar, i) => {
-          const y = 164 + i * 35;
-          return (
-            <g key={bar.label}>
-              <text
-                x="32"
-                y={y + 9}
-                fill={bar.active ? "#101b36" : "#475569"}
-                fontSize="8.5"
-                fontWeight={bar.active ? "800" : "600"}
-              >
-                {i + 1}. {bar.label}
-              </text>
-              <rect
-                x="32"
-                y={y + 13}
-                width="268"
-                height="13"
-                fill={bar.active ? "#f8f2f4" : "#f4f5f7"}
-              />
-              <rect
-                x="32"
-                y={y + 13}
-                width={Math.min(268, bar.w * 0.85)}
-                height="13"
-                fill={bar.active ? "#101b36" : "#94a3b8"}
-              />
-            </g>
-          );
-        })}
-
-        {/* Right linked bar chart: Avg. Ticket Price */}
-        <rect x="326" y="126" width="296" height="218" fill="#ffffff" stroke="#101b36" strokeOpacity="0.14" />
-        <text x="340" y="148" fill="#101b36" fontSize="12" fontWeight="900">
-          Avg. Ticket Price
+        <text x="316" y="146" fill="#101b36" fontSize="12">
+          Renters % (+)
         </text>
-        {ticketBars.map((bar, i) => {
-          const y = 164 + i * 35;
-          return (
-            <g key={bar.label}>
-              <text
-                x="340"
-                y={y + 9}
-                fill={bar.active ? "#6e2336" : "#475569"}
-                fontSize="8.5"
-                fontWeight={bar.active ? "800" : "600"}
-              >
-                {i + 1}. {bar.label}
-              </text>
-              <rect
-                x="340"
-                y={y + 13}
-                width="268"
-                height="13"
-                fill={bar.active ? "#f8f2f4" : "#f4f5f7"}
-              />
-              <rect
-                x="340"
-                y={y + 13}
-                width={Math.min(268, bar.w * 0.9)}
-                height="13"
-                fill={bar.active ? "#6e2336" : "#cbd5e1"}
-              />
-            </g>
-          );
-        })}
+        <rect x="448" y="134" width="142" height="14" fill="#101b36" />
+        <text x="316" y="186" fill="#101b36" fontSize="12">
+          Median Income (+)
+        </text>
+        <rect x="448" y="174" width="108" height="14" fill="#24476e" />
+        <text x="316" y="226" fill="#101b36" fontSize="12">
+          Median Age (-)
+        </text>
+        <rect x="448" y="214" width="92" height="14" fill="#6e2336" />
+        <text x="316" y="266" fill="#101b36" fontSize="12">
+          Household Size (-)
+        </text>
+        <rect x="448" y="254" width="124" height="14" fill="#94a3b8" />
       </svg>
     </div>
   );
@@ -149,8 +117,14 @@ function BroadwayThumbnail() {
 
 export default function DashboardGrid() {
   const safeDashboards = Array.isArray(DASHBOARDS) ? DASHBOARDS : [];
-  const firstTableau = safeDashboards[0];
-  const historyOfMusic =
+  const businessDashboard =
+    safeDashboards.find((d) =>
+      /business|revenue|sales|membership|commerce|retail/i.test(
+        `${d.id ?? ""} ${d.questionTitle ?? ""}`
+      )
+    ) ?? safeDashboards[0];
+
+  const musicDashboard =
     safeDashboards.find(
       (d) =>
         String(d.id ?? "").toLowerCase().includes("music") ||
@@ -158,44 +132,43 @@ export default function DashboardGrid() {
     ) ??
     safeDashboards[2] ??
     safeDashboards[1] ??
-    firstTableau;
+    businessDashboard;
 
-  const featured: FeaturedTile[] = [
-    {
-      id: "broadway-app",
-      title: "Which Broadway Shows Command Pricing Power and Fill the Room?",
-      platform: "Next.js App",
-      description:
-        "Linked side-by-side bar charts, Best/Lowest cards, and an optional playbill spotlight.",
-      href: "/projects/broadway",
-    },
-    ...(firstTableau
-      ? [
-          {
-            id: firstTableau.id,
-            title: firstTableau.questionTitle,
-            platform: "Tableau Public" as const,
-            description: firstTableau.description,
-            href: firstTableau.tableauUrl,
-            external: true,
-            imagePath: firstTableau.imagePath,
-          },
-        ]
-      : []),
-    ...(historyOfMusic && historyOfMusic.id !== firstTableau?.id
-      ? [
-          {
-            id: historyOfMusic.id,
-            title: historyOfMusic.questionTitle,
-            platform: "Tableau Public" as const,
-            description: historyOfMusic.description,
-            href: historyOfMusic.tableauUrl,
-            external: true,
-            imagePath: historyOfMusic.imagePath,
-          },
-        ]
-      : []),
-  ];
+  const treesFeature: FeaturedTile = {
+    id: "nyc-trees",
+    title:
+      "A Spatial Analysis of the Socioeconomic Factors Behind City Tree Stewardship",
+    platform: "Spatial Research",
+    description:
+      "2015 NYC Street Tree Census + ACS tract modeling with G/F clustering tests and Model 5 Poisson intensity estimates.",
+    href: "/projects/nyc-trees",
+    featured: true,
+  };
+
+  const ordered: FeaturedTile[] = [];
+  if (businessDashboard) {
+    ordered.push({
+      id: businessDashboard.id,
+      title: businessDashboard.questionTitle,
+      platform: "Tableau Public",
+      description: businessDashboard.description,
+      href: businessDashboard.tableauUrl,
+      external: true,
+      imagePath: businessDashboard.imagePath,
+    });
+  }
+  ordered.push(treesFeature);
+  if (musicDashboard && musicDashboard.id !== businessDashboard?.id) {
+    ordered.push({
+      id: musicDashboard.id,
+      title: musicDashboard.questionTitle,
+      platform: "Tableau Public",
+      description: musicDashboard.description,
+      href: musicDashboard.tableauUrl,
+      external: true,
+      imagePath: musicDashboard.imagePath,
+    });
+  }
 
   return (
     <section
@@ -216,8 +189,13 @@ export default function DashboardGrid() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 items-start">
-          {featured.map((item) => (
-            <article key={item.id} className="space-y-2.5">
+          {ordered.map((item) => (
+            <article
+              key={item.id}
+              className={`space-y-2.5 ${
+                item.featured ? "ring-2 ring-[#6e2336] p-2.5 bg-white/60" : ""
+              }`}
+            >
               <Link
                 href={item.href}
                 target={item.external ? "_blank" : undefined}
@@ -233,13 +211,13 @@ export default function DashboardGrid() {
                     className="object-cover object-top"
                   />
                 ) : (
-                  <BroadwayThumbnail />
+                  <NycTreesThumbnail />
                 )}
               </Link>
 
               <div className="space-y-1">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-[#6e2336]">
-                  {item.platform}
+                  {item.featured ? `Main Feature · ${item.platform}` : item.platform}
                 </p>
                 <h3 className="text-[1.15rem] sm:text-[1.25rem] leading-snug">
                   {item.title}
@@ -262,7 +240,7 @@ export default function DashboardGrid() {
                       href={item.href}
                       className="font-bold underline text-[#6e2336]"
                     >
-                      Open interactive dashboard
+                      Open research paper
                     </Link>
                   )}
                 </p>
