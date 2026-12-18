@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import Image from "next/image";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
@@ -21,7 +23,66 @@ interface DataProjectEntry {
   badge?: string;
 }
 
-function BroadwayCardArtwork() {
+interface BroadwayPreviewData {
+  weekEnding: string;
+  totalGross: number;
+  showsCount: number;
+  topShows: { show: string; gross: number }[];
+}
+
+function loadBroadwayPreview(): BroadwayPreviewData {
+  const fallback: BroadwayPreviewData = {
+    weekEnding: "2026-12-06",
+    totalGross: 42_477_193,
+    showsCount: 36,
+    topShows: [
+      { show: "Hamilton", gross: 3_191_215 },
+      { show: "Other Desert Cities", gross: 2_658_083 },
+      { show: "The Lion King", gross: 2_253_772 },
+      { show: "Much Ado About Nothing", gross: 2_191_720 },
+    ],
+  };
+
+  try {
+    const dir = path.join(process.cwd(), "src", "data", "broadway");
+    const indexPath = path.join(dir, "index.json");
+    const idx = JSON.parse(fs.readFileSync(indexPath, "utf8")) as {
+      latest?: string;
+      weeks?: string[];
+    };
+    const latestWeek = idx.latest ?? idx.weeks?.[0];
+    if (!latestWeek) return fallback;
+
+    const snapPath = path.join(dir, `${latestWeek}.json`);
+    const snap = JSON.parse(fs.readFileSync(snapPath, "utf8")) as {
+      weekEnding?: string;
+      summary?: { totalGross?: number; showsCount?: number };
+      shows?: { show: string; gross: number }[];
+    };
+
+    const shows = [...(snap.shows ?? [])].sort((a, b) => b.gross - a.gross);
+    return {
+      weekEnding: snap.weekEnding ?? latestWeek,
+      totalGross: snap.summary?.totalGross ?? fallback.totalGross,
+      showsCount: snap.summary?.showsCount ?? shows.length,
+      topShows: shows.slice(0, 4),
+    };
+  } catch {
+    return fallback;
+  }
+}
+
+function formatShortMoney(n: number) {
+  if (n >= 1_000_000) return `$${(n / 1_000_000).toFixed(1)}M`;
+  if (n >= 1_000) return `$${Math.round(n / 1_000)}K`;
+  return `$${Math.round(n)}`;
+}
+
+function BroadwayCardArtwork({ preview }: { preview: BroadwayPreviewData }) {
+  const maxGross = Math.max(1, preview.topShows[0]?.gross ?? 1);
+  const leader = preview.topShows[0];
+  const barColors = ["#101b36", "#64748b", "#94a3b8", "#cbd5e1"];
+
   return (
     <div
       className="relative h-full w-full overflow-hidden bg-[#f4f7fa] text-[#101b36]"
@@ -35,9 +96,9 @@ function BroadwayCardArtwork() {
           x="24"
           y="34"
           fill="#ffffff"
-          fontSize="20"
-          fontWeight="900"
-          letterSpacing="3"
+          fontSize="18"
+          fontWeight="600"
+          letterSpacing="2.5"
         >
           PLAYBILL ANALYTICS
         </text>
@@ -46,129 +107,111 @@ function BroadwayCardArtwork() {
           y="33"
           textAnchor="end"
           fill="#f3c6d0"
-          fontSize="13"
-          fontWeight="700"
+          fontSize="12"
+          fontWeight="600"
+          letterSpacing="1.2"
         >
-          INTERACTIVE APP
+          {preview.weekEnding}
         </text>
+
+        {/* Left summary column */}
         <rect
           x="24"
           y="78"
-          width="260"
+          width="244"
           height="258"
           fill="#ffffff"
           stroke="#101b36"
           strokeOpacity="0.18"
         />
-        <rect x="24" y="78" width="260" height="5" fill="#6e2336" />
-        <text x="40" y="112" fill="#6e2336" fontSize="12" fontWeight="800">
+        <rect x="24" y="78" width="244" height="5" fill="#6e2336" />
+        <text x="40" y="112" fill="#64748b" fontSize="11" fontWeight="600">
           WEEKLY GROSS
         </text>
-        <text x="40" y="146" fill="#101b36" fontSize="28" fontWeight="900">
-          $45.7M
+        <text x="40" y="148" fill="#101b36" fontSize="30" fontWeight="600">
+          {formatShortMoney(preview.totalGross)}
         </text>
-        <text x="40" y="186" fill="#24476e" fontSize="12" fontWeight="800">
-          MEAN CAPACITY
+        <text x="40" y="188" fill="#64748b" fontSize="11" fontWeight="600">
+          ACTIVE SHOWS
         </text>
-        <text x="40" y="220" fill="#101b36" fontSize="28" fontWeight="900">
-          88.4%
+        <text x="40" y="224" fill="#101b36" fontSize="30" fontWeight="600">
+          {preview.showsCount}
         </text>
         <rect
           x="40"
           y="252"
-          width="228"
+          width="212"
           height="64"
           fill="#f8f2f4"
           stroke="#6e2336"
           strokeOpacity="0.3"
         />
-        <text x="52" y="278" fill="#6e2336" fontSize="12" fontWeight="800">
-          HIGH / LOW
+        <text x="52" y="276" fill="#6e2336" fontSize="11" fontWeight="600">
+          TOP GROSS
         </text>
-        <text x="52" y="302" fill="#101b36" fontSize="14" fontWeight="700">
-          HAMILTON · $3.2M
+        <text x="52" y="302" fill="#101b36" fontSize="13" fontWeight="500">
+          {leader ? `${leader.show} · ${formatShortMoney(leader.gross)}` : "-"}
         </text>
+
+        {/* Right linked bar preview */}
         <rect
-          x="304"
+          x="284"
           y="78"
-          width="312"
+          width="332"
           height="258"
           fill="#ffffff"
           stroke="#101b36"
           strokeOpacity="0.18"
         />
-        <line
-          x1="336"
-          y1="226"
-          x2="592"
-          y2="226"
-          stroke="#6e2336"
-          strokeDasharray="6 5"
-          strokeOpacity="0.55"
-        />
-        <line
-          x1="336"
-          y1="306"
-          x2="592"
-          y2="306"
-          stroke="#101b36"
-          strokeOpacity="0.35"
-        />
-        <line
-          x1="336"
-          y1="112"
-          x2="336"
-          y2="306"
-          stroke="#101b36"
-          strokeOpacity="0.35"
-        />
-        <circle
-          cx="402"
-          cy="264"
-          r="12"
-          fill="#f4f7fa"
-          stroke="#24476e"
-          strokeWidth="3"
-        />
-        <circle
-          cx="474"
-          cy="214"
-          r="16"
-          fill="#f8f2f4"
-          stroke="#6e2336"
-          strokeWidth="3"
-        />
-        <circle
-          cx="536"
-          cy="168"
-          r="22"
-          fill="#6e2336"
-          stroke="#101b36"
-          strokeWidth="3"
-        />
-        <text
-          x="536"
-          y="134"
-          textAnchor="middle"
-          fill="#101b36"
-          fontSize="13"
-          fontWeight="800"
-        >
-          HAMILTON
+        <text x="304" y="108" fill="#101b36" fontSize="13" fontWeight="600">
+          Linked Gross Bars
         </text>
+        <text x="304" y="126" fill="#64748b" fontSize="11">
+          Rank shifts (- same) · parenthesized WoW
+        </text>
+
+        {preview.topShows.map((row, idx) => {
+          const yBase = 152 + idx * 45;
+          const barWidth = Math.max(24, Math.round((row.gross / maxGross) * 292));
+          return (
+            <g key={row.show}>
+              <text x="304" y={yBase} fill="#101b36" fontSize="12" fontWeight="500">
+                {idx + 1}. {row.show}
+              </text>
+              <text
+                x="596"
+                y={yBase}
+                textAnchor="end"
+                fill="#334155"
+                fontSize="12"
+              >
+                {formatShortMoney(row.gross)}
+              </text>
+              <rect
+                x="304"
+                y={yBase + 7}
+                width={barWidth}
+                height="11"
+                fill={barColors[idx] ?? "#94a3b8"}
+              />
+            </g>
+          );
+        })}
       </svg>
     </div>
   );
 }
 
 export default function ProjectsPage() {
+  const broadwayPreview = loadBroadwayPreview();
+
   const catalog: DataProjectEntry[] = [
     {
       id: "broadway-app",
       title: "Which Broadway Shows Command Pricing Power and Fill the Room?",
       platform: "Next.js App",
       description:
-        "Weekly box office KPIs, PoP deltas, per-show highs and lows, demand-vs-price scatter plot, and optional production spotlight.",
+        "Weekly box office KPIs, parenthesized WoW deltas, per-show highs and lows, linked gross and ticket bar charts, and Show Card ledger.",
       href: "/projects/broadway",
       badge: "BWY",
     },
@@ -234,7 +277,7 @@ export default function ProjectsPage() {
                       className="object-cover object-top"
                     />
                   ) : item.id === "broadway-app" ? (
-                    <BroadwayCardArtwork />
+                    <BroadwayCardArtwork preview={broadwayPreview} />
                   ) : (
                     <div className="flex h-full w-full flex-col justify-between bg-[#101b36] p-5 text-white border-t-4 border-t-[#6e2336]">
                       <span className="text-xs font-bold uppercase tracking-wider text-[#f3c6d0]">

@@ -13,11 +13,11 @@ export default function HeroCanvas({ recentPosts }: HeroCanvasProps) {
       <div className="w-full px-6 md:px-12 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
         {/* Left (5 cols): Name, confident intro, and profile links */}
         <div className="lg:col-span-5 space-y-5">
-          <h1 className="text-[3.25rem] sm:text-[4.5rem] xl:text-[5rem] text-[#171a3d]">
+          <h1 className="text-[3.25rem] sm:text-[4.5rem] xl:text-[5rem] leading-[1.05] text-[#171a3d]">
             {SITE_CONFIG.name}
           </h1>
 
-          <p className="text-lg text-[#171a3d]/85 max-w-[44ch]">
+          <p className="text-lg leading-relaxed text-[#171a3d]/85 max-w-[44ch]">
             {SITE_CONFIG.heroSentence}
           </p>
 
@@ -29,7 +29,7 @@ export default function HeroCanvas({ recentPosts }: HeroCanvasProps) {
               href={SITE_CONFIG.links.tableau}
               target="_blank"
               rel="noopener noreferrer"
-              className="underline text-[#2b3bd6]"
+              className="underline underline-offset-4 text-[#2b3bd6]"
             >
               Tableau Public
             </a>
@@ -37,7 +37,7 @@ export default function HeroCanvas({ recentPosts }: HeroCanvasProps) {
               href={SITE_CONFIG.links.github}
               target="_blank"
               rel="noopener noreferrer"
-              className="underline text-[#2b3bd6]"
+              className="underline underline-offset-4 text-[#2b3bd6]"
             >
               GitHub
             </a>
@@ -45,7 +45,7 @@ export default function HeroCanvas({ recentPosts }: HeroCanvasProps) {
               href={SITE_CONFIG.links.linkedin}
               target="_blank"
               rel="noopener noreferrer"
-              className="underline text-[#2b3bd6]"
+              className="underline underline-offset-4 text-[#2b3bd6]"
             >
               LinkedIn
             </a>
@@ -53,11 +53,11 @@ export default function HeroCanvas({ recentPosts }: HeroCanvasProps) {
         </div>
 
         {/* Right (7 cols): Between The Lines feed with logo and subtitle */}
-        <div className="lg:col-span-7 lg:border-l-2 lg:border-[#171a3d]/15 lg:pl-10 space-y-4">
+        <div className="lg:col-span-7 border-t-2 border-[#171a3d]/15 pt-8 lg:border-t-0 lg:pt-0 lg:border-l-2 lg:border-[#171a3d]/15 lg:pl-10 space-y-4">
           <div className="flex items-start justify-between gap-4">
-            <div className="space-y-1">
+            <div className="space-y-1 min-w-0">
               <div className="flex items-center gap-2.5">
-                <h2 className="text-[1.5rem] sm:text-[1.75rem] text-[#171a3d]">
+                <h2 className="text-[1.5rem] sm:text-[1.75rem] leading-tight text-[#171a3d]">
                   Between The Lines
                 </h2>
                 <Image
@@ -68,14 +68,14 @@ export default function HeroCanvas({ recentPosts }: HeroCanvasProps) {
                   className="w-7 h-7 object-contain shrink-0"
                 />
               </div>
-              <p className="text-sm text-[#171a3d]/70">
+              <p className="text-sm leading-relaxed text-[#171a3d]/70">
                 My blog on statistics, sports analytics, and visual storytelling.
               </p>
             </div>
 
             <Link
               href={SITE_CONFIG.links.blog}
-              className="text-sm font-bold underline text-[#2b3bd6] shrink-0 pt-1"
+              className="text-sm font-bold underline underline-offset-4 text-[#2b3bd6] shrink-0 pt-1"
             >
               All posts
             </Link>
@@ -85,12 +85,12 @@ export default function HeroCanvas({ recentPosts }: HeroCanvasProps) {
             {recentPosts.slice(0, 3).map((post) => (
               <article
                 key={post.slug}
-                className="border-b-2 border-[#171a3d]/15 py-3.5 space-y-1"
+                className="border-b-2 border-[#171a3d]/15 py-4 space-y-1.5"
               >
-                <h3 className="text-[1.15rem] sm:text-[1.25rem] leading-snug">
+                <h3 className="text-[1.15rem] sm:text-[1.25rem] leading-[1.35]">
                   <Link
                     href={`/between-the-lines/${post.slug}`}
-                    className="underline text-[#171a3d]"
+                    className="underline underline-offset-4 decoration-[#171a3d]/45 hover:decoration-[#171a3d] text-[#171a3d]"
                   >
                     {post.title}
                   </Link>
