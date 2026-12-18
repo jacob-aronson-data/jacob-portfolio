@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { BroadwaySnapshot, BroadwayShowRow } from "@/lib/broadway";
+import { getBroadwayLogo } from "@/data/broadway-logos";
 
 interface Props {
   snapshots: BroadwaySnapshot[];
@@ -35,6 +36,25 @@ function getMonogram(title: string) {
 }
 
 function PlaybillArt({ show }: { show: BroadwayShowRow }) {
+  const logoSrc = getBroadwayLogo(show.show);
+  const [imgFailed, setImgFailed] = useState(false);
+
+  if (logoSrc && !imgFailed) {
+    return (
+      <div
+        className="h-20 w-16 shrink-0 overflow-hidden border border-[#101b36]/20 bg-white"
+        aria-hidden="true"
+      >
+        <img
+          src={logoSrc}
+          alt=""
+          onError={() => setImgFailed(true)}
+          className="block h-full w-full object-cover"
+        />
+      </div>
+    );
+  }
+
   return (
     <div
       className="h-20 w-16 shrink-0 overflow-hidden border border-[#101b36]/20 bg-white"
