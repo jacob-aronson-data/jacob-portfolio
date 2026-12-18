@@ -39,6 +39,15 @@ export const SITE_CONFIG = {
   ],
 };
 
+export const SITE_METADATA = {
+  siteUrl: "https://www.jacobaronson.com",
+  name: "Jacob Aronson",
+  title: "Jacob Aronson",
+  description:
+    "I build actionable business dashboards at the Information Lab, and spend my free time tracking sports, music, and Broadway stats.",
+  openGraphImageAlt: "Jacob Aronson — Data analytics in New York",
+};
+
 export const CERTIFICATIONS: CertificationItem[] = [
   {
     name: "Tableau Certified Data Analyst",
