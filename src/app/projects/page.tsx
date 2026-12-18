@@ -1,6 +1,4 @@
-import fs from "node:fs";
-import path from "node:path";
-import Image from "next/image";
+﻿import Image from "next/image";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import { Footer } from "@/components/AboutAndFooter";
@@ -9,80 +7,22 @@ import { DASHBOARDS, SITE_CONFIG } from "@/data/portfolio";
 export const metadata = {
   title: `Data Projects — ${SITE_CONFIG.name}`,
   description:
-    "Interactive dashboards, Tableau workbooks, and future Sigma Computing data projects by Jacob Aronson.",
+    "Interactive dashboards, spatial research, Tableau workbooks, and upcoming Sigma Computing projects by Jacob Aronson.",
 };
 
 interface DataProjectEntry {
   id: string;
   title: string;
-  platform: "Next.js App" | "Tableau Public" | "Sigma Computing";
+  platform: "Spatial Research" | "Next.js App" | "Tableau Public" | "Sigma Computing";
   description: string;
   href?: string;
   external?: boolean;
   imagePath?: string;
   badge?: string;
+  featured?: boolean;
 }
 
-interface BroadwayPreviewData {
-  weekEnding: string;
-  totalGross: number;
-  showsCount: number;
-  topShows: { show: string; gross: number }[];
-}
-
-function loadBroadwayPreview(): BroadwayPreviewData {
-  const fallback: BroadwayPreviewData = {
-    weekEnding: "2026-12-06",
-    totalGross: 42_477_193,
-    showsCount: 36,
-    topShows: [
-      { show: "Hamilton", gross: 3_191_215 },
-      { show: "Other Desert Cities", gross: 2_658_083 },
-      { show: "The Lion King", gross: 2_253_772 },
-      { show: "Much Ado About Nothing", gross: 2_191_720 },
-    ],
-  };
-
-  try {
-    const dir = path.join(process.cwd(), "src", "data", "broadway");
-    const indexPath = path.join(dir, "index.json");
-    const idx = JSON.parse(fs.readFileSync(indexPath, "utf8")) as {
-      latest?: string;
-      weeks?: string[];
-    };
-    const latestWeek = idx.latest ?? idx.weeks?.[0];
-    if (!latestWeek) return fallback;
-
-    const snapPath = path.join(dir, `${latestWeek}.json`);
-    const snap = JSON.parse(fs.readFileSync(snapPath, "utf8")) as {
-      weekEnding?: string;
-      summary?: { totalGross?: number; showsCount?: number };
-      shows?: { show: string; gross: number }[];
-    };
-
-    const shows = [...(snap.shows ?? [])].sort((a, b) => b.gross - a.gross);
-    return {
-      weekEnding: snap.weekEnding ?? latestWeek,
-      totalGross: snap.summary?.totalGross ?? fallback.totalGross,
-      showsCount: snap.summary?.showsCount ?? shows.length,
-      topShows: shows.slice(0, 4),
-    };
-  } catch {
-    return fallback;
-  }
-}
-
-function formatShortMoney(n: number) {
-  if (n >= 1_000_000) return `$${(n / 1_000_000).toFixed(1)}M`;
-  if (n >= 1_000) return `$${Math.round(n / 1_000)}K`;
-  return `$${Math.round(n)}`;
-}
-
-function BroadwayCardArtwork({ preview }: { preview: BroadwayPreviewData }) {
-  const maxGross = Math.max(1, preview.topShows[0]?.gross ?? 1);
-  const leader = preview.topShows[0];
-  const barColors = ["#101b36", "#64748b", "#94a3b8", "#cbd5e1"];
-
+function NycTreesCardArtwork() {
   return (
     <div
       className="relative h-full w-full overflow-hidden bg-[#f4f7fa] text-[#101b36]"
@@ -92,138 +32,76 @@ function BroadwayCardArtwork({ preview }: { preview: BroadwayPreviewData }) {
         <rect x="0" y="0" width="640" height="360" fill="#f4f7fa" />
         <rect x="0" y="0" width="640" height="52" fill="#101b36" />
         <rect x="0" y="52" width="640" height="6" fill="#6e2336" />
-        <text
-          x="24"
-          y="34"
-          fill="#ffffff"
-          fontSize="18"
-          fontWeight="600"
-          letterSpacing="2.5"
-        >
-          PLAYBILL ANALYTICS
+        <text x="24" y="34" fill="#ffffff" fontSize="18" fontWeight="700" letterSpacing="2">
+          NYC TREE STEWARDSHIP
         </text>
-        <text
-          x="616"
-          y="33"
-          textAnchor="end"
-          fill="#f3c6d0"
-          fontSize="12"
-          fontWeight="600"
-          letterSpacing="1.2"
-        >
-          {preview.weekEnding}
+        <text x="616" y="33" textAnchor="end" fill="#f3c6d0" fontSize="12" fontWeight="700">
+          FEATURED PAPER
         </text>
-
-        {/* Left summary column */}
-        <rect
-          x="24"
-          y="78"
-          width="244"
-          height="258"
-          fill="#ffffff"
-          stroke="#101b36"
-          strokeOpacity="0.18"
-        />
-        <rect x="24" y="78" width="244" height="5" fill="#6e2336" />
-        <text x="40" y="112" fill="#64748b" fontSize="11" fontWeight="600">
-          WEEKLY GROSS
-        </text>
-        <text x="40" y="148" fill="#101b36" fontSize="30" fontWeight="600">
-          {formatShortMoney(preview.totalGross)}
-        </text>
-        <text x="40" y="188" fill="#64748b" fontSize="11" fontWeight="600">
-          ACTIVE SHOWS
-        </text>
-        <text x="40" y="224" fill="#101b36" fontSize="30" fontWeight="600">
-          {preview.showsCount}
-        </text>
-        <rect
-          x="40"
-          y="252"
-          width="212"
-          height="64"
-          fill="#f8f2f4"
-          stroke="#6e2336"
-          strokeOpacity="0.3"
-        />
-        <text x="52" y="276" fill="#6e2336" fontSize="11" fontWeight="600">
-          TOP GROSS
-        </text>
-        <text x="52" y="302" fill="#101b36" fontSize="13" fontWeight="500">
-          {leader ? `${leader.show} · ${formatShortMoney(leader.gross)}` : "-"}
-        </text>
-
-        {/* Right linked bar preview */}
-        <rect
-          x="284"
-          y="78"
-          width="332"
-          height="258"
-          fill="#ffffff"
-          stroke="#101b36"
-          strokeOpacity="0.18"
-        />
-        <text x="304" y="108" fill="#101b36" fontSize="13" fontWeight="600">
-          Linked Gross Bars
-        </text>
-        <text x="304" y="126" fill="#64748b" fontSize="11">
-          Rank shifts (- same) · parenthesized WoW
-        </text>
-
-        {preview.topShows.map((row, idx) => {
-          const yBase = 152 + idx * 45;
-          const barWidth = Math.max(24, Math.round((row.gross / maxGross) * 292));
-          return (
-            <g key={row.show}>
-              <text x="304" y={yBase} fill="#101b36" fontSize="12" fontWeight="500">
-                {idx + 1}. {row.show}
-              </text>
-              <text
-                x="596"
-                y={yBase}
-                textAnchor="end"
-                fill="#334155"
-                fontSize="12"
-              >
-                {formatShortMoney(row.gross)}
-              </text>
-              <rect
-                x="304"
-                y={yBase + 7}
-                width={barWidth}
-                height="11"
-                fill={barColors[idx] ?? "#94a3b8"}
-              />
-            </g>
-          );
-        })}
+        <rect x="24" y="78" width="256" height="258" fill="#ffffff" stroke="#101b36" strokeOpacity="0.18" />
+        <rect x="24" y="78" width="256" height="5" fill="#6e2336" />
+        <text x="40" y="112" fill="#64748b" fontSize="11" fontWeight="700">TRACTS MODELED</text>
+        <text x="40" y="148" fill="#101b36" fontSize="30" fontWeight="800">1,976</text>
+        <text x="40" y="188" fill="#64748b" fontSize="11" fontWeight="700">MODEL 5 AIC</text>
+        <text x="40" y="224" fill="#101b36" fontSize="26" fontWeight="800">3,403,255</text>
+        <rect x="40" y="252" width="224" height="64" fill="#f8f2f4" stroke="#6e2336" strokeOpacity="0.3" />
+        <text x="52" y="276" fill="#6e2336" fontSize="11" fontWeight="700">KEY DRIVER</text>
+        <text x="52" y="302" fill="#101b36" fontSize="13" fontWeight="600">% Renters (+0.69)</text>
+        <rect x="296" y="78" width="320" height="258" fill="#ffffff" stroke="#101b36" strokeOpacity="0.18" />
+        <text x="316" y="110" fill="#101b36" fontSize="13" fontWeight="700">ACS Tract Associations (Model 5)</text>
+        <text x="316" y="146" fill="#101b36" fontSize="12">Renters % (+)</text>
+        <rect x="448" y="134" width="142" height="14" fill="#101b36" />
+        <text x="316" y="186" fill="#101b36" fontSize="12">Median Income (+)</text>
+        <rect x="448" y="174" width="108" height="14" fill="#24476e" />
+        <text x="316" y="226" fill="#101b36" fontSize="12">Median Age (-)</text>
+        <rect x="448" y="214" width="92" height="14" fill="#6e2336" />
+        <text x="316" y="266" fill="#101b36" fontSize="12">Household Size (-)</text>
+        <rect x="448" y="254" width="124" height="14" fill="#94a3b8" />
       </svg>
     </div>
   );
 }
 
 export default function ProjectsPage() {
-  const broadwayPreview = loadBroadwayPreview();
+  const mappedDashboards: DataProjectEntry[] = DASHBOARDS.map((item) => ({
+    id: item.id,
+    title: item.questionTitle,
+    platform: "Tableau Public" as const,
+    description: item.description,
+    href: item.tableauUrl,
+    external: true,
+    imagePath: item.imagePath,
+  }));
+
+  const treesEntry: DataProjectEntry = {
+    id: "nyc-trees",
+    title:
+      "A Spatial Analysis of the Socioeconomic Factors Behind City Tree Stewardship",
+    platform: "Spatial Research",
+    description:
+      "2015 NYC Street Tree Census + ACS tract modeling with G/F clustering tests and Model 5 Poisson intensity estimates.",
+    href: "/projects/nyc-trees",
+    featured: true,
+  };
+
+  const businessProject =
+    mappedDashboards.find((d) =>
+      /business|revenue|sales|membership|commerce|retail/i.test(`${d.id} ${d.title}`)
+    ) ?? mappedDashboards[0];
+
+  const musicProject =
+    mappedDashboards.find((d) =>
+      /music|spotify|audio|song|track|album/i.test(`${d.id} ${d.title}`)
+    ) ?? mappedDashboards[1];
+
+  const orderedTop = [businessProject, treesEntry, musicProject].filter(
+    (entry): entry is DataProjectEntry => Boolean(entry)
+  );
+  const usedIds = new Set(orderedTop.map((e) => e.id));
 
   const catalog: DataProjectEntry[] = [
-    {
-      id: "broadway-app",
-      title: "Which Broadway Shows Command Pricing Power and Fill the Room?",
-      platform: "Next.js App",
-      description:
-        "Weekly box office KPIs, parenthesized WoW deltas, per-show highs and lows, linked gross and ticket bar charts, and Show Card ledger.",
-      href: "/projects/broadway",
-      badge: "BWY",
-    },
-    ...DASHBOARDS.map((item) => ({
-      id: item.id,
-      title: item.questionTitle,
-      platform: "Tableau Public" as const,
-      description: item.description,
-      href: item.tableauUrl,
-      external: true,
-      imagePath: item.imagePath,
-    })),
+    ...orderedTop,
+    ...mappedDashboards.filter((d) => !usedIds.has(d.id)),
     {
       id: "sigma-repertoire",
       title: "Sigma Computing Data Apps (Upcoming)",
@@ -259,14 +137,19 @@ export default function ProjectsPage() {
               </a>
             </div>
             <p className="text-base sm:text-lg text-[#171a3d]/85 max-w-[64ch]">
-              Unified repertoire of interactive web apps, Tableau Public
-              workbooks, and upcoming Sigma Computing projects.
+              Unified repertoire of spatial research, Tableau Public workbooks, and
+              upcoming Sigma Computing projects.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-x-8 gap-y-8 items-start">
             {catalog.map((item) => (
-              <article key={item.id} className="space-y-2.5">
+              <article
+                key={item.id}
+                className={`space-y-2.5 ${
+                  item.featured ? "ring-2 ring-[#6e2336] p-2.5 bg-white/60" : ""
+                }`}
+              >
                 <div className="relative aspect-[16/9] w-full overflow-hidden bg-white border-2 border-[#171a3d]/12">
                   {item.imagePath ? (
                     <Image
@@ -276,8 +159,8 @@ export default function ProjectsPage() {
                       sizes="(max-width: 768px) 100vw, 33vw"
                       className="object-cover object-top"
                     />
-                  ) : item.id === "broadway-app" ? (
-                    <BroadwayCardArtwork preview={broadwayPreview} />
+                  ) : item.id === "nyc-trees" ? (
+                    <NycTreesCardArtwork />
                   ) : (
                     <div className="flex h-full w-full flex-col justify-between bg-[#101b36] p-5 text-white border-t-4 border-t-[#6e2336]">
                       <span className="text-xs font-bold uppercase tracking-wider text-[#f3c6d0]">
@@ -297,7 +180,7 @@ export default function ProjectsPage() {
 
                 <div className="space-y-1.5">
                   <p className="text-[11px] font-bold uppercase tracking-wider text-[#6e2336]">
-                    {item.platform}
+                    {item.featured ? `Main Feature · ${item.platform}` : item.platform}
                   </p>
                   <h2 className="text-[1.2rem] sm:text-[1.3rem] leading-snug">
                     {item.title}
@@ -320,7 +203,7 @@ export default function ProjectsPage() {
                         href={item.href}
                         className="font-bold underline text-[#6e2336]"
                       >
-                        Open interactive dashboard
+                        Open research paper
                       </Link>
                     ) : (
                       <span className="text-sm font-semibold text-[#171a3d]/60">
