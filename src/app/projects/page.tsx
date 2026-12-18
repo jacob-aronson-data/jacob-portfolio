@@ -13,13 +13,12 @@ export const metadata = {
 interface DataProjectEntry {
   id: string;
   title: string;
-  platform: "Spatial Research" | "Next.js App" | "Tableau Public" | "Sigma Computing";
+  platform: "PDF Paper" | "Tableau Public" | "Sigma Computing";
   description: string;
   href?: string;
   external?: boolean;
   imagePath?: string;
   badge?: string;
-  featured?: boolean;
 }
 
 export default function ProjectsPage() {
@@ -37,12 +36,12 @@ export default function ProjectsPage() {
     id: "nyc-trees",
     title:
       "A Spatial Analysis of the Socioeconomic Factors Behind City Tree Stewardship",
-    platform: "Spatial Research",
+    platform: "PDF Paper",
     description:
-      "2015 NYC Street Tree Census + ACS tract modeling with G/F clustering tests and Model 5 Poisson intensity estimates.",
-    href: "/projects/nyc-trees",
+      "2015 NYC Street Tree Census and ACS tract spatial analysis (full 10-page paper).",
+    href: "/papers/nyc-tree-stewardship.pdf",
+    external: true,
     imagePath: "/projects/nyc-trees/tract-density.png",
-    featured: true,
   };
 
   const businessProject =
@@ -104,16 +103,16 @@ export default function ProjectsPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-x-8 gap-y-8 items-start">
-            {catalog.map((item) => (
-              <article key={item.id} className="space-y-2.5">
-                <div className="relative aspect-[16/9] w-full overflow-hidden bg-white border-2 border-[#171a3d]/12">
+            {catalog.map((item) => {
+              const artwork = (
+                <>
                   {item.imagePath ? (
                     <Image
                       src={item.imagePath}
                       alt={item.title}
                       fill
                       sizes="(max-width: 768px) 100vw, 33vw"
-                      className="object-cover object-center"
+                      className="object-cover object-top"
                     />
                   ) : (
                     <div className="flex h-full w-full flex-col justify-between bg-[#171a3d] p-5 text-white border-t-4 border-t-[#2b3bd6]">
@@ -130,44 +129,69 @@ export default function ProjectsPage() {
                       </div>
                     </div>
                   )}
-                </div>
+                </>
+              );
 
-                <div className="space-y-1.5">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#171a3d]/70">
-                    {item.platform}
-                  </p>
-                  <h2 className="text-[1.2rem] sm:text-[1.3rem] leading-snug">
-                    {item.title}
-                  </h2>
-                  <p className="text-sm text-[#171a3d]/85 line-clamp-2">
-                    {item.description}
-                  </p>
-                  <p className="pt-0.5 text-sm">
+              return (
+                <article key={item.id} className="space-y-2.5">
+                  <div className="relative aspect-[16/9] w-full overflow-hidden bg-white border-2 border-[#171a3d]/12 hover:border-[#171a3d]/40 transition">
                     {item.href && item.external ? (
                       <a
                         href={item.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="font-bold underline text-[#2b3bd6]"
+                        className="block relative h-full w-full"
                       >
-                        Open on Tableau Public
+                        {artwork}
                       </a>
                     ) : item.href ? (
-                      <Link
-                        href={item.href}
-                        className="font-bold underline text-[#2b3bd6]"
-                      >
-                        Open research paper
+                      <Link href={item.href} className="block relative h-full w-full">
+                        {artwork}
                       </Link>
                     ) : (
-                      <span className="text-sm font-semibold text-[#171a3d]/60">
-                        Coming to repertoire
-                      </span>
+                      artwork
                     )}
-                  </p>
-                </div>
-              </article>
-            ))}
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#171a3d]/70">
+                      {item.platform}
+                    </p>
+                    <h2 className="text-[1.2rem] sm:text-[1.3rem] leading-snug">
+                      {item.title}
+                    </h2>
+                    <p className="text-sm text-[#171a3d]/85 line-clamp-2">
+                      {item.description}
+                    </p>
+                    <p className="pt-0.5 text-sm">
+                      {item.href && item.external ? (
+                        <a
+                          href={item.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-bold underline text-[#2b3bd6]"
+                        >
+                          {item.id === "nyc-trees"
+                            ? "Open PDF"
+                            : "Open on Tableau Public"}
+                        </a>
+                      ) : item.href ? (
+                        <Link
+                          href={item.href}
+                          className="font-bold underline text-[#2b3bd6]"
+                        >
+                          Open
+                        </Link>
+                      ) : (
+                        <span className="text-sm font-semibold text-[#171a3d]/60">
+                          Coming to repertoire
+                        </span>
+                      )}
+                    </p>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </div>
       </main>

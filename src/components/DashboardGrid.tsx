@@ -5,7 +5,7 @@ import { DASHBOARDS } from "@/data/portfolio";
 interface FeaturedTile {
   id: string;
   title: string;
-  platform: "Spatial Research" | "Tableau Public";
+  platform: "PDF Paper" | "Tableau Public";
   description: string;
   href: string;
   external?: boolean;
@@ -35,10 +35,11 @@ export default function DashboardGrid() {
     id: "nyc-trees",
     title:
       "A Spatial Analysis of the Socioeconomic Factors Behind City Tree Stewardship",
-    platform: "Spatial Research",
+    platform: "PDF Paper",
     description:
-      "2015 NYC Street Tree Census + ACS tract modeling with G/F clustering tests and Model 5 Poisson intensity estimates.",
-    href: "/projects/nyc-trees",
+      "2015 NYC Street Tree Census and ACS tract spatial analysis (full 10-page paper).",
+    href: "/papers/nyc-tree-stewardship.pdf",
+    external: true,
     imagePath: "/projects/nyc-trees/tract-density.png",
   };
 
@@ -88,7 +89,7 @@ export default function DashboardGrid() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 items-start">
           {ordered.map((item) => (
             <article key={item.id} className="space-y-2.5">
-              <Link
+              <a
                 href={item.href}
                 target={item.external ? "_blank" : undefined}
                 rel={item.external ? "noopener noreferrer" : undefined}
@@ -100,14 +101,14 @@ export default function DashboardGrid() {
                     alt={item.title}
                     fill
                     sizes="(max-width: 768px) 100vw, 33vw"
-                    className="object-cover object-center"
+                    className="object-cover object-top"
                   />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center bg-[#171a3d] text-sm font-bold text-white">
                     NYC Tree Stewardship
                   </div>
                 )}
-              </Link>
+              </a>
 
               <div className="space-y-1">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-[#171a3d]/70">
@@ -120,23 +121,14 @@ export default function DashboardGrid() {
                   {item.description}
                 </p>
                 <p className="pt-0.5 text-sm">
-                  {item.external ? (
-                    <a
-                      href={item.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="font-bold underline text-[#2b3bd6]"
-                    >
-                      Open on Tableau Public
-                    </a>
-                  ) : (
-                    <Link
-                      href={item.href}
-                      className="font-bold underline text-[#2b3bd6]"
-                    >
-                      Open research paper
-                    </Link>
-                  )}
+                  <a
+                    href={item.href}
+                    target={item.external ? "_blank" : undefined}
+                    rel={item.external ? "noopener noreferrer" : undefined}
+                    className="font-bold underline text-[#2b3bd6]"
+                  >
+                    {item.id === "nyc-trees" ? "Open PDF" : "Open on Tableau Public"}
+                  </a>
                 </p>
               </div>
             </article>
