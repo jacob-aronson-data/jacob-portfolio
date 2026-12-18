@@ -1,11 +1,24 @@
-"use client";
+import WorkHistoryAccordion from "@/components/WorkHistoryAccordion";
 
-import { useState } from "react";
+const ROLES = [
+  {
+    id: "til",
+    title: "Data Analytics Consultant, The Information Lab US",
+    period: "Jan 2026 - Present",
+    detail:
+      "Completed The Data School's 4-month BI and consulting training, then moved into client work in Tableau, Tableau Next, and SQL.",
+  },
+  {
+    id: "zrg",
+    title: "Client Engagement, ZRG",
+    period: "Jun 2026 - Nov 2026",
+    subtitle: "Client engagement through The Information Lab.",
+    detail:
+      "Led a migration from Power BI to Tableau Next inside Salesforce's Data360 environment.",
+  },
+];
 
 export function AboutSection() {
-  const [zrgOpen, setZrgOpen] = useState(false);
-  const [tilOpen, setTilOpen] = useState(false);
-
   return (
     <section
       id="about"
@@ -32,50 +45,7 @@ export function AboutSection() {
             <h2 className="text-3xl font-bold">The work history</h2>
             <span className="text-xs text-slate-500">Click any role to expand</span>
           </div>
-
-          <div className="divide-y divide-[#171a3d]/15 border-y border-[#171a3d]/15">
-            <div className="py-3.5">
-              <button
-                type="button"
-                onClick={() => setTilOpen((v) => !v)}
-                className="flex w-full items-baseline justify-between gap-4 text-left font-bold"
-              >
-                <span>Data Analytics Consultant, The Information Lab US</span>
-                <span className="text-xs font-normal text-slate-500">
-                  Jan 2026 - Present
-                </span>
-              </button>
-              {tilOpen && (
-                <p className="mt-2 text-sm text-[#171a3d]/85">
-                  Completed The Data School&apos;s 4-month BI and consulting
-                  training, then moved into client work in Tableau, Tableau
-                  Next, and SQL.
-                </p>
-              )}
-            </div>
-
-            <div className="py-3.5">
-              <button
-                type="button"
-                onClick={() => setZrgOpen((v) => !v)}
-                className="flex w-full items-baseline justify-between gap-4 text-left font-bold"
-              >
-                <span>Client Engagement, ZRG</span>
-                <span className="text-xs font-normal text-slate-500">
-                  Jun 2026 - Nov 2026
-                </span>
-              </button>
-              <p className="mt-1 text-xs text-slate-600">
-                Client engagement through The Information Lab.
-              </p>
-              {zrgOpen && (
-                <p className="mt-2 text-sm text-[#171a3d]/85">
-                  Led a migration from Power BI to Tableau Next inside
-                  Salesforce&apos;s Data360 environment.
-                </p>
-              )}
-            </div>
-          </div>
+          <WorkHistoryAccordion roles={ROLES} />
         </div>
       </div>
     </section>
