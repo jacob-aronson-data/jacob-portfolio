@@ -87,14 +87,15 @@ export default function HeroCanvas({ recentPosts }: HeroCanvasProps) {
                 key={post.slug}
                 className="border-b-2 border-[#171a3d]/15 py-4 space-y-1.5"
               >
-                <h3 className="text-[1.15rem] sm:text-[1.25rem] leading-[1.35]">
-                  <Link
-                    href={`/between-the-lines/${post.slug}`}
-                    className="underline underline-offset-4 decoration-[#171a3d]/45 hover:decoration-[#171a3d] text-[#171a3d]"
-                  >
-                    {post.title}
-                  </Link>
-                </h3>
+                <h3 className="text-[1.15rem] sm:text-[1.25rem] leading-[1.45]">
+  <Link
+    href={`/between-the-lines/${post.slug}`}
+    style={{ textDecoration: "none" }}
+    className="text-[#171a3d] border-b border-[#171a3d]/40 hover:border-[#171a3d] pb-[2px] box-decoration-clone"
+  >
+    {post.title}
+  </Link>
+</h3>
                 {post.date && (
                   <p className="text-sm text-[#171a3d]/65">{post.date}</p>
                 )}
