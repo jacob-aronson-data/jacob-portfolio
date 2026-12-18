@@ -82,7 +82,7 @@ export default function DashboardGrid() {
             href="/projects"
             className="text-sm sm:text-base font-bold underline text-[#2b3bd6] shrink-0"
           >
-            View all Visualizations ({safeDashboards.length + 1})
+            View all Projects ({safeDashboards.length + 1})
           </Link>
         </div>
 
