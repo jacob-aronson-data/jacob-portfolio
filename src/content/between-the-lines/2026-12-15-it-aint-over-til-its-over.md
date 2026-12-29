@@ -53,9 +53,9 @@ Then, we find the latest minute such that the ultimately winning team is _not_ w
 
 With those two fields calculated, we can plot the minute-by-minute scoring progression of any game in the dataset and pinpoint the exact moment the terminal lead took hold. Use the selector on the right to click through different matchups—starting with Arizona's last-minute 25–24 comeback over Philadelphia in Week 1 of 1999, where the decisive lead wasn't locked in until Minute 60:
 
-<div style="width: 100%; height: 780px; margin: 1.5rem 0; overflow: hidden;">
+<div style="width: 100%; height: 820px; margin: 1.5rem 0; overflow: hidden;">
   <iframe
-    src="https://public.tableau.com/views/NFLTerminalLeads/Dashboard1?:showVizHome=no&:embed=true"
+    src="https://public.tableau.com/app/profile/jacob.aronson/viz/NFLTerminalLeads/BothKindsofOver2?:showVizHome=no&:embed=true"
     width="100%"
     height="100%"
     frameborder="0"
@@ -68,7 +68,20 @@ This method is well suited for some situations, like a massive lead taken in the
 
 ## 3. The Unsurpassable Score
 
-The "unsurpassable score" is defined as the total points scored by the losing team over the course of the game, plus one -- the number of points that would theoretically guarantee a win all along (theoretically -- the real data generating process of an NFL game is very random and self-dependent). This feels like it may be a more compelling metric for overness.
+The "unsurpassable score" is defined as the total points scored by the losing team over the course of the game, plus one -- the number of points that would theoretically guarantee a win all along (theoretically -- the real data generating process of an NFL game is very random and self-dependent). This is a more conservative metric of "overness", that takes into account potentially futile last-minute efforts by the losing team when considering what it took to win. It turns out that pretty m
+
+<div style="width: 100%; height: 820px; margin: 1.5rem 0; overflow: hidden;">
+  <iframe
+    src="https://public.tableau.com/views/NFLTerminalInsurmountable/Dashboard1?:showVizHome=no&:embed=true"
+    width="100%"
+    height="100%"
+    frameborder="0"
+    style="border: none; display: block;"
+    allowfullscreen>
+  </iframe>
+</div>
+
+
 [Analysis]
 
 ## 3. `nflfastR` Win Probability Model
