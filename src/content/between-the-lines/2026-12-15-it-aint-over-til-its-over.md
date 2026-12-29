@@ -55,7 +55,7 @@ With those two fields calculated, we can plot the minute-by-minute scoring progr
 
 <div style="width: 100%; height: 820px; margin: 1.5rem 0; overflow: hidden;">
   <iframe
-    src="https://public.tableau.com/app/profile/jacob.aronson/viz/NFLTerminalLeads/BothKindsofOver2?:showVizHome=no&:embed=true"
+    src="https://public.tableau.com/views/NFLTerminalLeads/Dashboard1?:embed=y&:showVizHome=no"
     width="100%"
     height="100%"
     frameborder="0"
