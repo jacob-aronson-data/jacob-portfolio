@@ -53,7 +53,7 @@ Then, we find the latest minute such that the ultimately winning team is _not_ w
 
 With those two fields calculated, we can pinpoint the exact moment the terminal lead took hold in any game in the dataset. Take Arizona's last-minute 25–24 comeback over Philadelphia in Week 1 of 1999, where the decisive lead wasn't locked in until Minute 60.
 
-<img width="758" height="776" alt="image" src="https://github.com/user-attachments/assets/f07d2df3-5c43-476b-a0de-d6121162dccd" />
+![Terminal lead chart](https://github.com/user-attachments/assets/f07d2df3-5c43-476b-a0de-d6121162dccd)
 
 This method is well suited for some situations, like a massive lead taken in the first quarter (for example, [**2008_15_WAS_CIN**](https://www.pro-football-reference.com/boxscores/200812140cin.htm)), but does not hold for back and forth games where a lead grows and shrinks throughout the game, all within single digits (like [**2008_17_DEN_SD**](https://www.pro-football-reference.com/boxscores/200812280sdg.htm)). This led me to the next metric for a game being "over"; maybe it's not about who is leading at a given point in time, but when a team goes beyond the ability for the trailing team to make a comeback.
 
