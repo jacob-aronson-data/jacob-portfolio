@@ -33,7 +33,7 @@ _Sample of the scaffolded minute-by-minute scoreline data._
 
 ## 2. Terminal Leads
 
-The first method for deeming a game "over" is the terminal lead. This is a formalization of the feeling that "the losing team could never come back", meaning that the current leading team will persist as the leading team until they become the winning team. After loading our data into Tableau, we need a few sequential calculations to visualize this logic.
+The first method for deeming a game "over" is the terminal lead. This is a formalization of the feeling that "the losing team could never come back", meaning that the current leading team will persist as the leading team until they become the winning team. After loading our data into Tableau, we need a few sequential calculations to put this logic into practice.
 
 First, we get the **Final Score Differential** using these nested LODs, which find the last minute of a given game and return the scoring differential at that minute:
 
@@ -51,27 +51,20 @@ Then, we find the latest minute such that the ultimately winning team is _not_ w
 ```
 {: file="Terminal Lead Minute (Tableau Calculated Field)" }
 
-With those two fields calculated, we can plot the minute-by-minute scoring progression of any game in the dataset and pinpoint the exact moment the terminal lead took hold. Use the selector on the right to click through different matchups—starting with Arizona's last-minute 25–24 comeback over Philadelphia in Week 1 of 1999, where the decisive lead wasn't locked in until Minute 60:
+With those two fields calculated, we can pinpoint the exact moment the terminal lead took hold in any game in the dataset. Take Arizona's last-minute 25–24 comeback over Philadelphia in Week 1 of 1999, where the decisive lead wasn't locked in until Minute 60.
 
-<div style="width: 100%; height: 780px; margin: 1.5rem 0; overflow: hidden;">
-  <iframe
-    src="https://public.tableau.com/views/NFLTerminalLeads/Dashboard1?:showVizHome=no&:embed=true"
-    width="100%"
-    height="100%"
-    frameborder="0"
-    style="border: none; display: block;"
-    allowfullscreen>
-  </iframe>
-</div>
+![Terminal lead chart](https://github.com/user-attachments/assets/f07d2df3-5c43-476b-a0de-d6121162dccd)
 
-This method is well suited for some situations, like a massive lead taken in the first quarter (for example, **2008_15_WAS_CIN**), but does not hold for back and forth games where a lead grows and shrinks throughout the game, all within single digits (like **2008_17_DEN_SD**). This led me to the next metric for a game being "over"; maybe it's not about who is leading at a given point in time, but when a team goes beyond the ability for the trailing team to make a comeback.
+This method is well suited for some situations, like a massive lead taken in the first quarter (for example, [**2008_15_WAS_CIN**](https://www.pro-football-reference.com/boxscores/200812140cin.htm)), but does not hold for back and forth games where a lead grows and shrinks throughout the game, all within single digits (like [**2008_17_DEN_SD**](https://www.pro-football-reference.com/boxscores/200812280sdg.htm)). This led me to the next metric for a game being "over"; maybe it's not about who is leading at a given point in time, but when a team goes beyond the ability for the trailing team to make a comeback.
+
 
 ## 3. The Unsurpassable Score
 
-The "unsurpassable score" is defined as the total points scored by the losing team over the course of the game, plus one -- the number of points that would theoretically guarantee a win all along (theoretically -- the real data generating process of an NFL game is very random and self-dependent). This feels like it may be a more compelling metric for overness.
-[Analysis]
+The "unsurpassable score" is defined as the total points scored by the losing team over the course of the game, plus one -- the number of points that would theoretically guarantee a win all along (theoretically -- the real data generating process of an NFL game is very random and self-dependent). This is a more conservative metric of "overness", that takes into account potentially futile last-minute efforts by the losing team when considering what it took to win. It turns out that based on the way they're constructed, the unsurpassable score will always come **at the same time as, or later than** the terminal lead!
 
 ## 3. `nflfastR` Win Probability Model
+
+In the 
 
 [Analysis]
 
