@@ -68,7 +68,7 @@ This method is well suited for some situations, like a massive lead taken in the
 
 ## 3. The Unsurpassable Score
 
-The "unsurpassable score" is defined as the total points scored by the losing team over the course of the game, plus one -- the number of points that would theoretically guarantee a win all along (theoretically -- the real data generating process of an NFL game is very random and self-dependent). This is a more conservative metric of "overness", that takes into account potentially futile last-minute efforts by the losing team when considering what it took to win. It turns out that pretty m
+The "unsurpassable score" is defined as the total points scored by the losing team over the course of the game, plus one -- the number of points that would theoretically guarantee a win all along (theoretically -- the real data generating process of an NFL game is very random and self-dependent). This is a more conservative metric of "overness", that takes into account potentially futile last-minute efforts by the losing team when considering what it took to win. It turns out that based on the way they're constructed, the unsurpassable score will always come **at the same time as, or later than** the terminal lead!
 
 <div style="width: 100%; height: 820px; margin: 1.5rem 0; overflow: hidden;">
   <iframe
@@ -81,10 +81,9 @@ The "unsurpassable score" is defined as the total points scored by the losing te
   </iframe>
 </div>
 
-
-[Analysis]
-
 ## 3. `nflfastR` Win Probability Model
+
+In the 
 
 [Analysis]
 
